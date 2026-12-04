@@ -5,7 +5,7 @@ describe("bundle_packages()", {
 
     archive <- bundle_packages("fakeroot", path, repos = repo, verbose = FALSE)
 
-    expect_equal(archive, paste0(normalizePath(path), ".tar.gz"))
+    expect_identical(archive, paste0(normalizePath(path), ".tar.gz"))
     expect_true(file.exists(archive))
     bundled <- list.files(contrib.url(path, "source"))
     expect_setequal(
@@ -119,7 +119,7 @@ describe("bundle_packages()", {
       bundle_packages("fakeleaf", path, repos = repo, verbose = FALSE),
       "is a file, not a directory"
     )
-    expect_equal(readLines(path), "my notes")
+    expect_identical(readLines(path), "my notes")
   })
 
   it("refuses a path that already has files in it", {
@@ -131,7 +131,7 @@ describe("bundle_packages()", {
       bundle_packages("fakeleaf", path, repos = repo, verbose = FALSE),
       "already exists and is not empty"
     )
-    expect_equal(list.files(path), "notes.txt")
+    expect_identical(list.files(path), "notes.txt")
   })
 
   it("accepts an existing empty directory", {
@@ -183,7 +183,7 @@ describe("bundle_packages()", {
       verbose = FALSE
     )
 
-    expect_equal(result, normalizePath(path))
+    expect_identical(result, normalizePath(path))
     expect_false(file.exists(paste0(path, ".tar.gz")))
   })
 
@@ -215,19 +215,19 @@ describe("bundle_packages()", {
   })
 
   it("indexes source bundles as source", {
-    expect_equal(index_type("source"), "source")
+    expect_identical(index_type("source"), "source")
   })
 
   it("indexes binary bundles for Windows", {
     local_mocked_bindings(platform_pkg_type = function() "win.binary")
-    expect_equal(index_type("binary"), "win.binary")
+    expect_identical(index_type("binary"), "win.binary")
   })
 
   it("indexes binary bundles for macOS", {
     local_mocked_bindings(platform_pkg_type = function() {
       "mac.binary.big-sur-arm64"
     })
-    expect_equal(index_type("binary"), "mac.binary")
+    expect_identical(index_type("binary"), "mac.binary")
   })
 
   it("indexes binary bundles for the running platform", {
@@ -289,7 +289,7 @@ describe("install_bundle()", {
 
     status <- install_bundle(path, lib = lib, verbose = FALSE)
 
-    expect_equal(status$success$pkg, "fakeleaf")
+    expect_identical(status$success$pkg, "fakeleaf")
   })
 
   it("installs from a read-only location without writing beside the bundle", {
@@ -324,13 +324,16 @@ describe("install_bundle()", {
         ),
         "non-zero exit status"
       )
-      expect_equal(
+      expect_identical(
         status$success$success[status$success$pkg == "fakeleaf"],
         "success"
       )
       expect_named(status$error_logs, "fakebroken")
     }
-    expect_equal(list.files(dir, recursive = TRUE, all.files = TRUE), before)
+    expect_identical(
+      list.files(dir, recursive = TRUE, all.files = TRUE),
+      before
+    )
   })
 
   it("skips packages that are already installed", {
@@ -349,7 +352,7 @@ describe("install_bundle()", {
       status <- install_bundle(path, lib = lib),
       "already installed"
     )
-    expect_equal(nrow(status$success), 0)
+    expect_identical(nrow(status$success), 0L)
   })
 
   it("reports failed installs with their logs", {
@@ -369,9 +372,13 @@ describe("install_bundle()", {
       "non-zero exit status"
     )
 
-    expect_equal(status$success$success, "failed")
+    expect_identical(status$success$success, "failed")
     expect_named(status$error_logs, "fakebroken")
-    expect_true(any(grepl("fakebroken", status$error_logs$fakebroken)))
+    expect_true(any(grepl(
+      "fakebroken",
+      status$error_logs$fakebroken,
+      fixed = TRUE
+    )))
   })
 
   it("reports a mix of successful and failed installs", {
@@ -392,7 +399,7 @@ describe("install_bundle()", {
     )
 
     statuses <- stats::setNames(status$success$success, status$success$pkg)
-    expect_equal(
+    expect_identical(
       statuses[c("fakeleaf", "fakeroot", "fakebroken")],
       c(fakeleaf = "success", fakeroot = "success", fakebroken = "failed")
     )
@@ -432,8 +439,8 @@ describe("install_bundle()", {
       "non-zero exit status"
     )
 
-    expect_equal(status$success$success, "failed")
-    expect_equal(
+    expect_identical(status$success$success, "failed")
+    expect_identical(
       as.character(packageVersion("fakebroken", lib.loc = lib)),
       "0.9.0"
     )
@@ -466,8 +473,8 @@ describe("install_bundle()", {
       verbose = FALSE
     )
 
-    expect_equal(nrow(status$success), 0)
-    expect_equal(
+    expect_identical(nrow(status$success), 0L)
+    expect_identical(
       as.character(packageVersion("fakeleaf", lib.loc = lib)),
       "1.1.0"
     )
@@ -492,7 +499,7 @@ describe("install_bundle()", {
       verbose = FALSE
     )
 
-    expect_equal(nrow(status$success), 0)
+    expect_identical(nrow(status$success), 0L)
   })
 
   it("upgrades packages older than the bundled version", {
@@ -522,8 +529,8 @@ describe("install_bundle()", {
       verbose = FALSE
     )
 
-    expect_equal(status$success$version, "1.0.0")
-    expect_equal(
+    expect_identical(status$success$version, "1.0.0")
+    expect_identical(
       as.character(packageVersion("fakeleaf", lib.loc = lib)),
       "1.0.0"
     )
@@ -594,7 +601,7 @@ describe("install_bundle()", {
   })
 
   it("notes when no installation log exists", {
-    expect_equal(read_log("missing.out"), "No installation log available.")
+    expect_identical(read_log("missing.out"), "No installation log available.")
   })
 
   it("errors on a missing path", {
@@ -619,5 +626,31 @@ describe("install_bundle()", {
 
   it("errors on a directory without a package index", {
     expect_error(install_bundle(withr::local_tempdir()), "No package index")
+  })
+})
+
+describe("installed_versions()", {
+  it("returns the first version found on the library path, NA if none", {
+    repo <- local_fake_repo(list(fakeleaf = fake_spec(version = "2.0.0")))
+    newer <- withr::local_tempdir()
+    install_bundle(
+      bundle_packages(
+        "fakeleaf",
+        file.path(withr::local_tempdir(), "bundle"),
+        repos = repo,
+        verbose = FALSE
+      ),
+      lib = newer,
+      verbose = FALSE
+    )
+
+    expect_identical(
+      installed_versions(
+        c("absent", "fakeleaf"),
+        c(withr::local_tempdir(), newer)
+      ),
+      c(NA_character_, "2.0.0")
+    )
+    expect_identical(installed_versions(character(), newer), character())
   })
 })

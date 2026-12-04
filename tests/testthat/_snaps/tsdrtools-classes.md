@@ -28,3 +28,13 @@
       some
       error
 
+# error_logs() / prints only the selected logs
+
+    Code
+      logs <- error_logs(two, "clipr")
+    Message
+      
+      -- clipr --
+      
+      clipr failed
+

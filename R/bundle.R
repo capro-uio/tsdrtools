@@ -85,37 +85,10 @@ bundle_packages <- function(
 ) {
   type <- match.arg(type)
   index <- index_type(type)
-  if (file.exists(path) && !dir.exists(path)) {
-    cli::cli_abort("{.path {path}} is a file, not a directory.")
-  }
-  if (
-    dir.exists(path) &&
-      length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0
-  ) {
-    cli::cli_abort(c(
-      "{.path {path}} already exists and is not empty.",
-      i = "Choose a new {.arg path}, or delete the old bundle first."
-    ))
-  }
+  check_bundle_path(path)
   repos <- resolve_repos(repos)
   db <- fetch_available(packages, repos, type = type)
-
-  bootstrap <- intersect(c("tsdrtools", "cli", "rlang"), rownames(db))
-  requested <- union(packages, bootstrap)
-  needed <- c(
-    requested,
-    resolve_dependencies(requested, db, c("Depends", "Imports", "LinkingTo"))
-  )
-  unavailable <- setdiff(needed, rownames(db))
-  if (length(unavailable) > 0) {
-    cli::cli_abort(c(
-      "{.pkg {unavailable}} {?is/are} needed but not found in {.url {repos}}.",
-      i = paste(
-        "Add the {cli::qty(unavailable)}repositor{?y/ies} that provide{?s/}",
-        "{?it/them} to {.arg repos}, such as Bioconductor or R-universe."
-      )
-    ))
-  }
+  needed <- bundle_contents(packages, db, repos)
 
   contrib <- utils::contrib.url(path, type)
   dir.create(contrib, recursive = TRUE, showWarnings = FALSE)
@@ -124,21 +97,7 @@ bundle_packages <- function(
       "Downloading {length(needed)} package{?s} to {.path {path}}."
     )
   }
-  downloaded <- utils::download.packages(
-    needed,
-    destdir = contrib,
-    available = db,
-    repos = repos,
-    type = type,
-    quiet = !verbose,
-    ...
-  )
-  not_downloaded <- setdiff(needed, downloaded[, 1])
-  if (length(not_downloaded) > 0) {
-    cli::cli_abort("Could not download {.pkg {not_downloaded}}.")
-  }
-  # download.packages() leaves files from file:// repos in place, uncopied
-  file.copy(downloaded[, 2], contrib)
+  download_bundle(needed, contrib, db, repos, type, verbose, ...)
   tools::write_PACKAGES(
     contrib,
     fields = "SystemRequirements",
@@ -159,6 +118,59 @@ bundle_packages <- function(
     inform_system_requirements(system_requirements(bundle_db, needed))
   }
   invisible(result)
+}
+
+check_bundle_path <- function(path) {
+  if (file.exists(path) && !dir.exists(path)) {
+    cli::cli_abort("{.path {path}} is a file, not a directory.")
+  }
+  if (
+    dir.exists(path) &&
+      length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0
+  ) {
+    cli::cli_abort(c(
+      "{.path {path}} already exists and is not empty.",
+      i = "Choose a new {.arg path}, or delete the old bundle first."
+    ))
+  }
+}
+
+bundle_contents <- function(packages, db, repos) {
+  bootstrap <- intersect(c("tsdrtools", "cli", "rlang"), rownames(db))
+  requested <- union(packages, bootstrap)
+  needed <- c(
+    requested,
+    resolve_dependencies(requested, db, c("Depends", "Imports", "LinkingTo"))
+  )
+  unavailable <- setdiff(needed, rownames(db))
+  if (length(unavailable) > 0) {
+    cli::cli_abort(c(
+      "{.pkg {unavailable}} {?is/are} needed but not found in {.url {repos}}.",
+      i = paste(
+        "Add the {cli::qty(unavailable)}repositor{?y/ies} that provide{?s/}",
+        "{?it/them} to {.arg repos}, such as Bioconductor or R-universe."
+      )
+    ))
+  }
+  needed
+}
+
+download_bundle <- function(needed, contrib, db, repos, type, verbose, ...) {
+  downloaded <- utils::download.packages(
+    needed,
+    destdir = contrib,
+    available = db,
+    repos = repos,
+    type = type,
+    quiet = !verbose,
+    ...
+  )
+  not_downloaded <- setdiff(needed, downloaded[, 1])
+  if (length(not_downloaded) > 0) {
+    cli::cli_abort("Could not download {.pkg {not_downloaded}}.")
+  }
+  # download.packages() leaves files from file:// repos in place, uncopied
+  file.copy(downloaded[, 2], contrib)
 }
 
 #' Install packages from a bundle
@@ -246,10 +258,12 @@ install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
     ...
   )
 
-  installed <- utils::installed.packages(lib.loc = lib)
+  install_status(db, to_install, lib, log_dir)
+}
+
+install_status <- function(db, to_install, lib, log_dir) {
   versions <- unname(db[to_install, "Version"])
-  succeeded <- versions ==
-    unname(installed[match(to_install, installed[, "Package"]), "Version"])
+  succeeded <- versions == installed_versions(to_install, lib)
   succeeded[is.na(succeeded)] <- FALSE
 
   failed <- to_install[!succeeded]
@@ -270,13 +284,22 @@ install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
 }
 
 needs_install <- function(db, lib_paths) {
-  installed <- utils::installed.packages(lib.loc = lib_paths)
-  current <- installed[match(rownames(db), installed[, "Package"]), "Version"]
+  current <- installed_versions(rownames(db), lib_paths)
   missing <- is.na(current)
   outdated <- !missing
   outdated[!missing] <- package_version(current[!missing]) <
     package_version(db[!missing, "Version"])
   missing | outdated
+}
+
+installed_versions <- function(packages, lib_paths) {
+  found <- find.package(packages, lib_paths, quiet = TRUE)
+  versions <- vapply(
+    file.path(found, "DESCRIPTION"),
+    function(file) read.dcf(file, "Version")[1, 1],
+    character(1)
+  )
+  unname(versions[match(packages, basename(found))])
 }
 
 read_log <- function(file) {
@@ -286,8 +309,9 @@ read_log <- function(file) {
 archive_bundle <- function(path) {
   path <- normalizePath(path)
   archive <- paste0(path, ".tar.gz")
-  old <- setwd(dirname(path))
-  on.exit(setwd(old))
+  # utils::tar() stores member paths as given, so it must run from the parent
+  old <- setwd(dirname(path)) # nolint: setwd_linter.
+  on.exit(setwd(old), add = TRUE) # nolint: setwd_linter.
   utils::tar(archive, basename(path), compression = "gzip", tar = "internal")
   archive
 }

@@ -75,13 +75,13 @@ format.tsdrtools_install <- function(x, ...) {
       "# Installation succeeded for %s %s: %s",
       length(succs),
       ngettext(length(succs), "package", "packages"),
-      paste(succs, collapse = ", ")
+      toString(succs)
     ),
     sprintf(
       "# Installation *failed* for %s %s: %s",
       length(fails),
       ngettext(length(fails), "package", "packages"),
-      paste(fails, collapse = ", ")
+      toString(fails)
     )
   )
 }
@@ -191,7 +191,7 @@ install_error <- function(x) {
   }
   structure(
     x,
-    class = c("install_error")
+    class = "install_error"
   )
 }
 

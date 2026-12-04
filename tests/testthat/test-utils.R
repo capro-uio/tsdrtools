@@ -3,6 +3,14 @@ describe("core_pkgs()", {
     expect_true(all(c("base", "utils", "tools", "stats") %in% core_pkgs()))
     expect_false("cli" %in% core_pkgs())
   })
+
+  it("leaves out recommended packages shipped alongside base R", {
+    skip_if_not(
+      dir.exists(file.path(.Library, "Matrix")),
+      "Matrix not in .Library"
+    )
+    expect_false("Matrix" %in% core_pkgs())
+  })
 })
 
 describe("get_dependency_tree()", {
@@ -11,7 +19,7 @@ describe("get_dependency_tree()", {
 
     deps <- get_dependency_tree("fakeroot", repos = repo, verbose = FALSE)
 
-    expect_equal(deps, "fakeleaf")
+    expect_identical(deps, "fakeleaf")
   })
 
   it("prints the tree when verbose", {
@@ -43,13 +51,13 @@ describe("dependency_tree_lines()", {
 
     lines <- dependency_tree_lines("a", db, "Imports", 0, seen)
 
-    expect_equal(lines, c("a", "  b", "    c", "  c *"))
+    expect_identical(lines, c("a", "  b", "    c", "  c *"))
   })
 })
 
 describe("resolve_repos()", {
   it("replaces an unset CRAN mirror", {
-    expect_equal(
+    expect_identical(
       resolve_repos(c(CRAN = "@CRAN@", other = "https://x.org")),
       c(CRAN = "https://cloud.r-project.org", other = "https://x.org")
     )

@@ -60,7 +60,7 @@ describe("tsdrtools_install()", {
   it("survives a round trip through a plain list", {
     j <- tsdrtools_install(example_status(), list(lme4 = "error"))
 
-    expect_equal(as_tsdrtools_install(as.list(j)), j)
+    expect_identical(as_tsdrtools_install(as.list(j)), j)
   })
 })
 
@@ -96,7 +96,7 @@ describe("install_error()", {
     expect_false(is_install_error(list(pkg1 = "error")))
     expect_false(is.install_error(list()))
     expect_true(is_install_error(kk["pkg1"]))
-    expect_equal(unclass(kk["pkg1"]), list(pkg1 = c("some", "error")))
+    expect_identical(unclass(kk["pkg1"]), list(pkg1 = c("some", "error")))
     expect_snapshot(print(kk))
   })
 })
@@ -115,7 +115,7 @@ describe("error_logs()", {
       list(lme4 = "lme4 failed", clipr = "clipr failed")
     )
 
-    expect_message(logs <- error_logs(two, "clipr"), "clipr failed")
+    expect_snapshot(logs <- error_logs(two, "clipr"))
     expect_named(logs, "clipr")
   })
 

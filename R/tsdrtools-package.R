@@ -9,7 +9,3 @@
 #' Start with `vignette("tsdrtools")`. Users of the University of Oslo's
 #' TSD will also want `vignette("tsd")`.
 "_PACKAGE"
-
-# cli's condition functions call rlang, which cli only suggests
-#' @importFrom rlang abort
-NULL

@@ -13,7 +13,7 @@ describe("system_requirements()", {
       dimnames = list(c("a", "b", "c"), c("Package", "SystemRequirements"))
     )
 
-    expect_equal(
+    expect_identical(
       system_requirements(db, c("a", "b", "c")),
       c(a = "libxml2, libcurl")
     )
@@ -27,7 +27,7 @@ describe("system_requirements()", {
       dimnames = list(c("a", "b"), c("Package", "SystemRequirements"))
     )
 
-    expect_equal(system_requirements(db, "a"), c(a = "libxml2"))
+    expect_identical(system_requirements(db, "a"), c(a = "libxml2"))
   })
 
   it("ignores packages that are not in the index", {
@@ -37,7 +37,7 @@ describe("system_requirements()", {
       dimnames = list("a", c("Package", "SystemRequirements"))
     )
 
-    expect_equal(system_requirements(db, c("a", "gone")), c(a = "libxml2"))
+    expect_identical(system_requirements(db, c("a", "gone")), c(a = "libxml2"))
   })
 
   it("returns nothing for indexes without the field", {

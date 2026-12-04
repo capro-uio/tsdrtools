@@ -10,7 +10,13 @@
 #' @examples
 #' core_pkgs()
 core_pkgs <- function() {
-  unname(utils::installed.packages(priority = "base")[, "Package"])
+  found <- find.package(list.files(.Library), .Library, quiet = TRUE)
+  priority <- vapply(
+    file.path(found, "DESCRIPTION"),
+    function(file) read.dcf(file, "Priority")[1, 1],
+    character(1)
+  )
+  basename(found)[which(priority == "base")]
 }
 
 #' Preview the dependencies of a package

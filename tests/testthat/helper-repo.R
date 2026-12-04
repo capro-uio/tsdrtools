@@ -44,7 +44,7 @@ write_fake_package <- function(name, spec, src_dir) {
   for (field in names(dependency_fields)) {
     deps <- spec[[dependency_fields[[field]]]]
     if (length(deps) > 0) {
-      description[field] <- paste(deps, collapse = ", ")
+      description[field] <- toString(deps)
     }
   }
   write.dcf(t(description), file.path(pkg_dir, "DESCRIPTION"))
