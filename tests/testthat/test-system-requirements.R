@@ -19,6 +19,27 @@ describe("system_requirements()", {
     )
   })
 
+  it("keeps the package name when there is only one", {
+    db <- matrix(
+      c("a", "libxml2", "b", "libcurl"),
+      ncol = 2,
+      byrow = TRUE,
+      dimnames = list(c("a", "b"), c("Package", "SystemRequirements"))
+    )
+
+    expect_equal(system_requirements(db, "a"), c(a = "libxml2"))
+  })
+
+  it("ignores packages that are not in the index", {
+    db <- matrix(
+      c("a", "libxml2"),
+      ncol = 2,
+      dimnames = list("a", c("Package", "SystemRequirements"))
+    )
+
+    expect_equal(system_requirements(db, c("a", "gone")), c(a = "libxml2"))
+  })
+
   it("returns nothing for indexes without the field", {
     db <- matrix("a", dimnames = list("a", "Package"))
     expect_length(system_requirements(db, "a"), 0)
@@ -30,6 +51,24 @@ describe("inform_system_requirements()", {
     expect_snapshot(
       inform_system_requirements(c(fakexml = "libxml2", fakessl = "OpenSSL"))
     )
+  })
+
+  it("names a single package", {
+    expect_message(
+      inform_system_requirements(c(fakexml = "libxml2")),
+      "fakexml: libxml2"
+    )
+  })
+
+  it("shows braces in package metadata as text instead of running them", {
+    ran <- FALSE
+    reqs <- c(evil = "libfoo {ran <<- TRUE}", odd = "C++ {x}")
+
+    expect_message(
+      inform_system_requirements(reqs),
+      "libfoo \\{ran <<- TRUE\\}"
+    )
+    expect_false(ran)
   })
 
   it("is silent without requirements", {

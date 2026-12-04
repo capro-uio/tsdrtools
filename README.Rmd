@@ -38,7 +38,7 @@ On the computer with internet access:
 install.packages("tsdrtools")
 ```
 
-Every bundle carries what tsdrtools needs, so on the offline computer you install it from the first bundle you bring across, using base R:
+Every bundle carries tsdrtools' only dependency, cli, and tsdrtools itself once it is on CRAN, so on the offline computer you install it from the first bundle you bring across, using base R:
 
 ```r
 untar("analysis-bundle.tar.gz")
@@ -48,6 +48,8 @@ install.packages(
   type = "source"
 )
 ```
+
+For a bundle made with `type = "binary"`, use `type = "binary"` here too.
 
 ## Usage
 

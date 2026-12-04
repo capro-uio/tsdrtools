@@ -19,11 +19,12 @@ in scripts.}
 
 \item{...}{Further arguments to \code{\link[utils:install.packages]{utils::install.packages()}}, such as
 \code{Ncpus} to build several packages in parallel, or \code{INSTALL_opts} and
-\code{configure.vars} for packages that need build settings.}
+\code{configure.vars} for packages that need build settings. \code{lib}, \code{repos},
+\code{type}, \code{available}, \code{keep_outputs} and \code{quiet} are set here.}
 }
 \value{
 A \link{tsdrtools_install} object with the status of each package, and
-the build log of each package that failed.
+the build log of each package that failed to build from source.
 }
 \description{
 Installs the packages in a bundle made by \code{\link[=bundle_packages]{bundle_packages()}}, without
@@ -34,7 +35,9 @@ same bundle twice is harmless.
 \details{
 Installation carries on past packages that fail. Afterwards, print the
 result for a summary and pass it to \code{\link[=error_logs]{error_logs()}} to read why each
-failure happened. With \code{verbose = TRUE}, packages that declare system
+failure happened. Build logs are kept for source bundles; binary
+installs rarely fail, and leave no log when they do. With
+\code{verbose = TRUE}, packages that declare system
 requirements are listed before installing, since those are the usual
 cause.
 }
@@ -42,7 +45,7 @@ cause.
 \donttest{
 bundle <- bundle_packages(
   "glue",
-  path = file.path(tempdir(), "glue-bundle"),
+  path = tempfile("glue-bundle-"),
   repos = "https://cloud.r-project.org",
   verbose = FALSE
 )

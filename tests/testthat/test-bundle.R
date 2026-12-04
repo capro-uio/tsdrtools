@@ -20,10 +20,10 @@ describe("bundle_packages()", {
     )
   })
 
-  it("includes cli when the repository provides it", {
+  it("includes cli and tsdrtools when the repository provides them", {
     specs <- c(
       fake_package_specs,
-      list(cli = fake_spec())
+      list(cli = fake_spec(), tsdrtools = fake_spec("cli"))
     )
     repo <- local_fake_repo(specs)
     path <- file.path(withr::local_tempdir(), "bundle")
@@ -36,9 +36,105 @@ describe("bundle_packages()", {
       verbose = FALSE
     )
 
+    expect_setequal(
+      list.files(contrib.url(path, "source"), "tar.gz$"),
+      c("fakeleaf_1.0.0.tar.gz", "cli_1.0.0.tar.gz", "tsdrtools_1.0.0.tar.gz")
+    )
+  })
+
+  it("follows Depends and LinkingTo as well as Imports", {
+    specs <- list(
+      fakeheaders = fake_spec(),
+      fakebase = fake_spec(),
+      fakeapp = fake_spec(depends = "fakebase", linking_to = "fakeheaders")
+    )
+    repo <- local_fake_repo(specs)
+    path <- file.path(withr::local_tempdir(), "bundle")
+
+    bundle_packages(
+      "fakeapp",
+      path,
+      repos = repo,
+      archive = FALSE,
+      verbose = FALSE
+    )
+
+    expect_setequal(
+      list.files(contrib.url(path, "source"), "tar.gz$"),
+      c(
+        "fakeapp_1.0.0.tar.gz",
+        "fakebase_1.0.0.tar.gz",
+        "fakeheaders_1.0.0.tar.gz"
+      )
+    )
+  })
+
+  it("errors before downloading when a dependency is not in the repositories", {
+    repo <- local_fake_repo(list(fakeroot = fake_spec("ghostpkg")))
+    path <- file.path(withr::local_tempdir(), "bundle")
+
+    expect_error(
+      bundle_packages("fakeroot", path, repos = repo, verbose = FALSE),
+      "ghostpkg.*needed but not found"
+    )
+    expect_false(dir.exists(path))
+  })
+
+  it("errors when a package fails to download", {
+    repo <- local_fake_repo()
+    unlink(file.path(
+      sub("^file://", "", contrib.url(repo, "source")),
+      "fakeleaf_1.0.0.tar.gz"
+    ))
+    path <- file.path(withr::local_tempdir(), "bundle")
+
+    expect_error(
+      expect_warning(
+        bundle_packages("fakeroot", path, repos = repo, verbose = FALSE),
+        "fakeleaf"
+      ),
+      "Could not download.*fakeleaf"
+    )
+  })
+
+  it("refuses a path that is a file", {
+    repo <- local_fake_repo()
+    path <- withr::local_tempfile(lines = "my notes")
+
+    expect_error(
+      bundle_packages("fakeleaf", path, repos = repo, verbose = FALSE),
+      "is a file, not a directory"
+    )
+    expect_equal(readLines(path), "my notes")
+  })
+
+  it("refuses a path that already has files in it", {
+    repo <- local_fake_repo()
+    path <- withr::local_tempdir()
+    writeLines("private", file.path(path, "notes.txt"))
+
+    expect_error(
+      bundle_packages("fakeleaf", path, repos = repo, verbose = FALSE),
+      "already exists and is not empty"
+    )
+    expect_equal(list.files(path), "notes.txt")
+  })
+
+  it("accepts an existing empty directory", {
+    repo <- local_fake_repo()
+    path <- withr::local_tempdir()
+
+    bundle_packages(
+      "fakeleaf",
+      path,
+      repos = repo,
+      archive = FALSE,
+      verbose = FALSE
+    )
+
     expect_true(file.exists(file.path(
       contrib.url(path, "source"),
-      "cli_1.0.0.tar.gz"
+      "fakeleaf_1.0.0.tar.gz"
     )))
   })
 
@@ -124,13 +220,25 @@ describe("bundle_packages()", {
     if (.Platform$pkgType == "source") {
       expect_error(index_type("binary"), "not available on this platform")
     } else {
-      expect_match(.Platform$pkgType, paste0("^", index_type("binary")))
+      expect_true(startsWith(.Platform$pkgType, index_type("binary")))
     }
   })
 
   it("errors on binary bundles where binaries do not exist", {
     local_mocked_bindings(platform_pkg_type = function() "source")
     expect_error(index_type("binary"), "not available on this platform")
+  })
+
+  it("fails on binary bundles before downloading anything", {
+    local_mocked_bindings(platform_pkg_type = function() "source")
+    repo <- local_fake_repo()
+    path <- file.path(withr::local_tempdir(), "bundle")
+
+    expect_error(
+      bundle_packages("fakeleaf", path, repos = repo, type = "binary"),
+      "not available on this platform"
+    )
+    expect_false(dir.exists(path))
   })
 })
 
@@ -209,6 +317,127 @@ describe("install_bundle()", {
     expect_equal(status$success$success, "failed")
     expect_named(status$error_logs, "fakebroken")
     expect_true(any(grepl("fakebroken", status$error_logs$fakebroken)))
+  })
+
+  it("reports a mix of successful and failed installs", {
+    withr::local_language("en")
+    repo <- local_fake_repo()
+    path <- bundle_packages(
+      c("fakeroot", "fakebroken"),
+      file.path(withr::local_tempdir(), "bundle"),
+      repos = repo,
+      archive = FALSE,
+      verbose = FALSE
+    )
+    lib <- withr::local_tempdir()
+
+    expect_warning(
+      status <- install_bundle(path, lib = lib, verbose = FALSE),
+      "non-zero exit status"
+    )
+
+    statuses <- stats::setNames(status$success$success, status$success$pkg)
+    expect_equal(
+      statuses[c("fakeleaf", "fakeroot", "fakebroken")],
+      c(fakeleaf = "success", fakeroot = "success", fakebroken = "failed")
+    )
+    expect_named(status$error_logs, "fakebroken")
+  })
+
+  it("reports a failed upgrade that leaves the old version installed", {
+    withr::local_language("en")
+    lib <- withr::local_tempdir()
+    bundle_dir <- withr::local_tempdir()
+    old <- local_fake_repo(list(fakebroken = fake_spec(version = "0.9.0")))
+    install_bundle(
+      bundle_packages(
+        "fakebroken",
+        file.path(bundle_dir, "old"),
+        repos = old,
+        verbose = FALSE
+      ),
+      lib = lib,
+      verbose = FALSE
+    )
+    new <- local_fake_repo(list(
+      fakebroken = fake_spec(version = "1.0.0", code = "broken <- function( {")
+    ))
+
+    expect_warning(
+      status <- install_bundle(
+        bundle_packages(
+          "fakebroken",
+          file.path(bundle_dir, "new"),
+          repos = new,
+          verbose = FALSE
+        ),
+        lib = lib,
+        verbose = FALSE
+      ),
+      "non-zero exit status"
+    )
+
+    expect_equal(status$success$success, "failed")
+    expect_equal(
+      as.character(packageVersion("fakebroken", lib.loc = lib)),
+      "0.9.0"
+    )
+  })
+
+  it("skips packages installed at a newer version than the bundle", {
+    lib <- withr::local_tempdir()
+    bundle_dir <- withr::local_tempdir()
+    newer <- local_fake_repo(list(fakeleaf = fake_spec(version = "1.1.0")))
+    older <- local_fake_repo(list(fakeleaf = fake_spec(version = "1.0.0")))
+    install_bundle(
+      bundle_packages(
+        "fakeleaf",
+        file.path(bundle_dir, "newer"),
+        repos = newer,
+        verbose = FALSE
+      ),
+      lib = lib,
+      verbose = FALSE
+    )
+
+    status <- install_bundle(
+      bundle_packages(
+        "fakeleaf",
+        file.path(bundle_dir, "older"),
+        repos = older,
+        verbose = FALSE
+      ),
+      lib = lib,
+      verbose = FALSE
+    )
+
+    expect_equal(nrow(status$success), 0)
+    expect_equal(
+      as.character(packageVersion("fakeleaf", lib.loc = lib)),
+      "1.1.0"
+    )
+  })
+
+  it("skips packages installed in another library on the search path", {
+    repo <- local_fake_repo()
+    path <- bundle_packages(
+      "fakeleaf",
+      file.path(withr::local_tempdir(), "bundle"),
+      repos = repo,
+      archive = FALSE,
+      verbose = FALSE
+    )
+    shared_lib <- withr::local_tempdir()
+    install_bundle(path, lib = shared_lib, verbose = FALSE)
+    withr::local_libpaths(shared_lib, action = "prefix")
+
+    status <- install_bundle(
+      path,
+      lib = withr::local_tempdir(),
+      verbose = FALSE
+    )
+
+    expect_equal(nrow(status$success), 0)
   })
 
   it("upgrades packages older than the bundled version", {

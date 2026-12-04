@@ -2,9 +2,18 @@ fake_spec <- function(
   imports = character(),
   version = "1.0.0",
   code = "",
-  sysreqs = NULL
+  sysreqs = NULL,
+  depends = character(),
+  linking_to = character()
 ) {
-  list(imports = imports, version = version, code = code, sysreqs = sysreqs)
+  list(
+    imports = imports,
+    version = version,
+    code = code,
+    sysreqs = sysreqs,
+    depends = depends,
+    linking_to = linking_to
+  )
 }
 
 fake_package_specs <- list(
@@ -27,8 +36,16 @@ write_fake_package <- function(name, spec, src_dir) {
   if (!is.null(spec$sysreqs)) {
     description["SystemRequirements"] <- spec$sysreqs
   }
-  if (length(spec$imports) > 0) {
-    description["Imports"] <- paste(spec$imports, collapse = ", ")
+  dependency_fields <- c(
+    Imports = "imports",
+    Depends = "depends",
+    LinkingTo = "linking_to"
+  )
+  for (field in names(dependency_fields)) {
+    deps <- spec[[dependency_fields[[field]]]]
+    if (length(deps) > 0) {
+      description[field] <- paste(deps, collapse = ", ")
+    }
   }
   write.dcf(t(description), file.path(pkg_dir, "DESCRIPTION"))
   writeLines("", file.path(pkg_dir, "NAMESPACE"))

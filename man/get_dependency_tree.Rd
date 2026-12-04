@@ -27,7 +27,8 @@ set.}
 \item{verbose}{Print progress and notices? Set to \code{FALSE} for silent use
 in scripts.}
 
-\item{...}{Further arguments to \code{\link[utils:available.packages]{utils::available.packages()}}.}
+\item{...}{Further arguments to \code{\link[utils:available.packages]{utils::available.packages()}}, except
+\code{repos} and \code{type}.}
 }
 \value{
 The dependencies, excluding \code{\link[=core_pkgs]{core_pkgs()}}, as a character vector,
@@ -35,8 +36,10 @@ invisibly.
 }
 \description{
 Lists every package needed to install \code{package}, following dependencies
-recursively. It is the list \code{\link[=bundle_packages]{bundle_packages()}} will download, so it
-answers "how big will this bundle be?" before you make it.
+recursively through the repositories' source packages. These are the
+dependencies \code{\link[=bundle_packages]{bundle_packages()}} downloads alongside \code{package} (plus cli
+and tsdrtools, which every bundle carries), so it answers "how big will
+this bundle be?" before you make it.
 }
 \details{
 With \code{verbose = TRUE} the dependencies print as a tree. A package that

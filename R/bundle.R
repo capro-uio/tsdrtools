@@ -33,9 +33,9 @@
 #' them, or load them as environment modules on HPC systems.
 #'
 #' @param packages Character vector of packages to bundle.
-#' @param path Directory to create the bundle in. The archive is written next
-#'   to it, as `<path>.tar.gz`, and its name is what the bundle will be
-#'   called on the offline computer.
+#' @param path Directory to create the bundle in. It must not exist yet, or
+#'   be empty. The archive is written next to it, as `<path>.tar.gz`, and its
+#'   name is what the bundle will be called on the offline computer.
 #' @template repos
 #' @param type `"source"`, the default, works on any computer that can build
 #'   packages. `"binary"` needs no compilers on the offline computer, but it
@@ -45,7 +45,8 @@
 #' @param archive Pack the bundle into a `.tar.gz`? Set to `FALSE` to keep
 #'   only the directory.
 #' @template verbose
-#' @param ... Further arguments to [utils::download.packages()].
+#' @param ... Further arguments to [utils::download.packages()], except
+#'   `destdir`, `available`, `repos`, `type` and `quiet`, which are set here.
 #'
 #' @return The path to the archive, or to the bundle directory when
 #'   `archive = FALSE`, invisibly.
@@ -56,7 +57,7 @@
 #' # on a computer with internet access
 #' bundle <- bundle_packages(
 #'   "glue",
-#'   path = file.path(tempdir(), "glue-bundle"),
+#'   path = tempfile("glue-bundle-"),
 #'   repos = "https://cloud.r-project.org"
 #' )
 #' bundle
@@ -64,7 +65,7 @@
 #' # several packages, from CRAN and Bioconductor
 #' bundle_packages(
 #'   c("glue", "BiocGenerics"),
-#'   path = file.path(tempdir(), "analysis-bundle"),
+#'   path = tempfile("analysis-bundle-"),
 #'   repos = c(
 #'     CRAN = "https://cloud.r-project.org",
 #'     BioCsoft = "https://bioconductor.org/packages/release/bioc"
@@ -82,6 +83,19 @@ bundle_packages <- function(
   ...
 ) {
   type <- match.arg(type)
+  index <- index_type(type)
+  if (file.exists(path) && !dir.exists(path)) {
+    cli::cli_abort("{.path {path}} is a file, not a directory.")
+  }
+  if (
+    dir.exists(path) &&
+      length(list.files(path, all.files = TRUE, no.. = TRUE)) > 0
+  ) {
+    cli::cli_abort(c(
+      "{.path {path}} already exists and is not empty.",
+      i = "Choose a new {.arg path}, or delete the old bundle first."
+    ))
+  }
   repos <- resolve_repos(repos)
   db <- fetch_available(packages, repos, type = type)
 
@@ -91,6 +105,16 @@ bundle_packages <- function(
     requested,
     resolve_dependencies(requested, db, c("Depends", "Imports", "LinkingTo"))
   )
+  unavailable <- setdiff(needed, rownames(db))
+  if (length(unavailable) > 0) {
+    cli::cli_abort(c(
+      "{.pkg {unavailable}} {?is/are} needed but not found in {.url {repos}}.",
+      i = paste(
+        "Add the {cli::qty(unavailable)}repositor{?y/ies} that provide{?s/}",
+        "{?it/them} to {.arg repos}, such as Bioconductor or R-universe."
+      )
+    ))
+  }
 
   contrib <- utils::contrib.url(path, type)
   dir.create(contrib, recursive = TRUE, showWarnings = FALSE)
@@ -108,12 +132,16 @@ bundle_packages <- function(
     quiet = !verbose,
     ...
   )
+  not_downloaded <- setdiff(needed, downloaded[, 1])
+  if (length(not_downloaded) > 0) {
+    cli::cli_abort("Could not download {.pkg {not_downloaded}}.")
+  }
   # download.packages() leaves files from file:// repos in place, uncopied
   file.copy(downloaded[, 2], contrib)
   tools::write_PACKAGES(
     contrib,
     fields = "SystemRequirements",
-    type = index_type(type)
+    type = index
   )
 
   result <- if (archive) archive_bundle(path) else normalizePath(path)
@@ -141,7 +169,9 @@ bundle_packages <- function(
 #'
 #' Installation carries on past packages that fail. Afterwards, print the
 #' result for a summary and pass it to [error_logs()] to read why each
-#' failure happened. With `verbose = TRUE`, packages that declare system
+#' failure happened. Build logs are kept for source bundles; binary
+#' installs rarely fail, and leave no log when they do. With
+#' `verbose = TRUE`, packages that declare system
 #' requirements are listed before installing, since those are the usual
 #' cause.
 #'
@@ -153,17 +183,18 @@ bundle_packages <- function(
 #' @template verbose
 #' @param ... Further arguments to [utils::install.packages()], such as
 #'   `Ncpus` to build several packages in parallel, or `INSTALL_opts` and
-#'   `configure.vars` for packages that need build settings.
+#'   `configure.vars` for packages that need build settings. `lib`, `repos`,
+#'   `type`, `available`, `keep_outputs` and `quiet` are set here.
 #'
 #' @return A [tsdrtools_install] object with the status of each package, and
-#'   the build log of each package that failed.
+#'   the build log of each package that failed to build from source.
 #' @family bundling
 #' @export
 #' @examples
 #' \donttest{
 #' bundle <- bundle_packages(
 #'   "glue",
-#'   path = file.path(tempdir(), "glue-bundle"),
+#'   path = tempfile("glue-bundle-"),
 #'   repos = "https://cloud.r-project.org",
 #'   verbose = FALSE
 #' )
@@ -217,12 +248,12 @@ install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
   installed <- utils::installed.packages(lib.loc = lib)
   versions <- unname(db[to_install, "Version"])
   succeeded <- versions ==
-    installed[match(to_install, installed[, "Package"]), "Version"]
+    unname(installed[match(to_install, installed[, "Package"]), "Version"])
   succeeded[is.na(succeeded)] <- FALSE
 
   failed <- to_install[!succeeded]
   logs <- lapply(
-    file.path(log_dir, paste0(failed, ".out", recycle0 = TRUE)),
+    file.path(log_dir, sprintf("%s.out", failed)),
     read_log
   )
   names(logs) <- failed

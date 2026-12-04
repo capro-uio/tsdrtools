@@ -102,6 +102,7 @@ install.packages(
 
 The `file://` address must be a full path.
 `type = "source"` matters on Windows and macOS, where R otherwise looks for binary packages that are not in the bundle.
+For a binary bundle, use `type = "binary"` instead.
 
 You only do this once per computer.
 

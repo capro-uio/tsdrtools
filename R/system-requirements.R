@@ -2,7 +2,9 @@ system_requirements <- function(db, packages) {
   if (!"SystemRequirements" %in% colnames(db)) {
     return(character())
   }
+  packages <- intersect(packages, rownames(db))
   reqs <- db[packages, "SystemRequirements"]
+  names(reqs) <- packages
   reqs <- reqs[!is.na(reqs) & nzchar(trimws(reqs))]
   gsub("\\s+", " ", reqs)
 }
@@ -16,6 +18,9 @@ inform_system_requirements <- function(reqs) {
     function(pkg) cli::format_inline("{.pkg {pkg}}: {reqs[[pkg]]}"),
     character(1)
   )
+  # bullets are glue templates again inside cli_inform(), so braces from
+  # package metadata must be escaped to stay text rather than run as code
+  bullets <- gsub("([{}])", "\\1\\1", bullets)
   names(bullets) <- rep("*", length(bullets))
   cli::cli_inform(c(
     "!" = "{length(reqs)} package{?s} need{?s/} system software:",

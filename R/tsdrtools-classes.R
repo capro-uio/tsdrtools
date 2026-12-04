@@ -49,10 +49,7 @@ tsdrtools_install <- function(success, error_logs) {
 #' @rdname tsdrtools_install
 #' @export
 as_tsdrtools_install <- function(x) {
-  if (
-    !is.null(names(x)) &&
-      all(names(x) %in% c("success", "error_logs"))
-  ) {
+  if (all(c("success", "error_logs") %in% names(x))) {
     tsdrtools_install(
       as_tsdrtools_status(x$success),
       as_install_error(x$error_logs)
@@ -104,8 +101,8 @@ as.data.frame.tsdrtools_install <- function(x, ...) {
 #' @export
 as.list.tsdrtools_install <- function(x, ...) {
   list(
-    x$success,
-    x$error_logs
+    success = x$success,
+    error_logs = x$error_logs
   )
 }
 

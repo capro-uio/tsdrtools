@@ -16,8 +16,10 @@ core_pkgs <- function() {
 #' Preview the dependencies of a package
 #'
 #' Lists every package needed to install `package`, following dependencies
-#' recursively. It is the list [bundle_packages()] will download, so it
-#' answers "how big will this bundle be?" before you make it.
+#' recursively through the repositories' source packages. These are the
+#' dependencies [bundle_packages()] downloads alongside `package` (plus cli
+#' and tsdrtools, which every bundle carries), so it answers "how big will
+#' this bundle be?" before you make it.
 #'
 #' With `verbose = TRUE` the dependencies print as a tree. A package that
 #' appears more than once is expanded the first time only, and marked with
@@ -29,7 +31,8 @@ core_pkgs <- function() {
 #'   matches what installing a package requires.
 #' @template repos
 #' @template verbose
-#' @param ... Further arguments to [utils::available.packages()].
+#' @param ... Further arguments to [utils::available.packages()], except
+#'   `repos` and `type`.
 #' @return The dependencies, excluding [core_pkgs()], as a character vector,
 #'   invisibly.
 #' @family dependencies
@@ -57,7 +60,7 @@ get_dependency_tree <- function(
     c("Depends", "Imports", "LinkingTo", "Suggests", "Enhances"),
     several.ok = TRUE
   )
-  db <- fetch_available(package, resolve_repos(repos), ...)
+  db <- fetch_available(package, resolve_repos(repos), type = "source", ...)
   if (verbose) {
     seen <- new.env()
     seen$pkgs <- character()

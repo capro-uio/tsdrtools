@@ -17,9 +17,9 @@ bundle_packages(
 \arguments{
 \item{packages}{Character vector of packages to bundle.}
 
-\item{path}{Directory to create the bundle in. The archive is written next
-to it, as \verb{<path>.tar.gz}, and its name is what the bundle will be
-called on the offline computer.}
+\item{path}{Directory to create the bundle in. It must not exist yet, or
+be empty. The archive is written next to it, as \verb{<path>.tar.gz}, and its
+name is what the bundle will be called on the offline computer.}
 
 \item{repos}{URLs of the CRAN-like repositories to download from, such
 as a CRAN mirror, Bioconductor or R-universe. Defaults to
@@ -38,7 +38,8 @@ only the directory.}
 \item{verbose}{Print progress and notices? Set to \code{FALSE} for silent use
 in scripts.}
 
-\item{...}{Further arguments to \code{\link[utils:download.packages]{utils::download.packages()}}.}
+\item{...}{Further arguments to \code{\link[utils:download.packages]{utils::download.packages()}}, except
+\code{destdir}, \code{available}, \code{repos}, \code{type} and \code{quiet}, which are set here.}
 }
 \value{
 The path to the archive, or to the bundle directory when
@@ -81,7 +82,7 @@ them, or load them as environment modules on HPC systems.
 # on a computer with internet access
 bundle <- bundle_packages(
   "glue",
-  path = file.path(tempdir(), "glue-bundle"),
+  path = tempfile("glue-bundle-"),
   repos = "https://cloud.r-project.org"
 )
 bundle
@@ -89,7 +90,7 @@ bundle
 # several packages, from CRAN and Bioconductor
 bundle_packages(
   c("glue", "BiocGenerics"),
-  path = file.path(tempdir(), "analysis-bundle"),
+  path = tempfile("analysis-bundle-"),
   repos = c(
     CRAN = "https://cloud.r-project.org",
     BioCsoft = "https://bioconductor.org/packages/release/bioc"
