@@ -20,6 +20,8 @@ inform_system_requirements <- function(reqs) {
   cli::cli_inform(c(
     "!" = "{length(reqs)} package{?s} need{?s/} system software:",
     bullets,
-    i = "Make sure it is available on the offline machine before installing."
+    i = "Before installing, make it available on the offline machine by:",
+    "*" = "asking its administrators to install it, or",
+    "*" = "loading it as an environment module ({.code module load}) on HPC."
   ))
 }

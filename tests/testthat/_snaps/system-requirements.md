@@ -6,5 +6,7 @@
       ! 2 packages need system software:
       * fakexml: libxml2
       * fakessl: OpenSSL
-      i Make sure it is available on the offline machine before installing.
+      i Before installing, make it available on the offline machine by:
+      * asking its administrators to install it, or
+      * loading it as an environment module (`module load`) on HPC.
 
