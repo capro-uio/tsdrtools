@@ -278,6 +278,47 @@ describe("install_bundle()", {
     expect_equal(status$success$pkg, "fakeleaf")
   })
 
+  it("installs from a read-only location without writing beside the bundle", {
+    repo <- local_fake_repo()
+    dir <- withr::local_tempdir()
+    archive <- bundle_packages(
+      c("fakeleaf", "fakebroken"),
+      file.path(dir, "bundle"),
+      repos = repo,
+      verbose = FALSE
+    )
+    path <- bundle_packages(
+      c("fakeleaf", "fakebroken"),
+      file.path(dir, "unpacked"),
+      repos = repo,
+      archive = FALSE,
+      verbose = FALSE
+    )
+    before <- list.files(dir, recursive = TRUE, all.files = TRUE)
+    Sys.chmod(c(dir, path, file.path(path, "src", "contrib")), "555")
+    withr::defer(Sys.chmod(
+      c(dir, path, file.path(path, "src", "contrib")),
+      "755"
+    ))
+
+    for (bundle in c(archive, path)) {
+      expect_warning(
+        status <- install_bundle(
+          bundle,
+          lib = withr::local_tempdir(),
+          verbose = FALSE
+        ),
+        "non-zero exit status"
+      )
+      expect_equal(
+        status$success$success[status$success$pkg == "fakeleaf"],
+        "success"
+      )
+      expect_named(status$error_logs, "fakebroken")
+    }
+    expect_equal(list.files(dir, recursive = TRUE, all.files = TRUE), before)
+  })
+
   it("skips packages that are already installed", {
     repo <- local_fake_repo()
     path <- bundle_packages(
