@@ -17,8 +17,8 @@ core_pkgs <- function() {
 #'
 #' Lists every package needed to install `package`, following dependencies
 #' recursively through the repositories' source packages. These are the
-#' dependencies [bundle_packages()] downloads alongside `package` (plus cli
-#' and tsdrtools, which every bundle carries), so it answers "how big will
+#' dependencies [bundle_packages()] downloads alongside `package` (plus cli,
+#' rlang and tsdrtools, which every bundle carries), so it answers "how big will
 #' this bundle be?" before you make it.
 #'
 #' With `verbose = TRUE` the dependencies print as a tree. A package that

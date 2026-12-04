@@ -37,8 +37,8 @@ invisibly.
 \description{
 Lists every package needed to install \code{package}, following dependencies
 recursively through the repositories' source packages. These are the
-dependencies \code{\link[=bundle_packages]{bundle_packages()}} downloads alongside \code{package} (plus cli
-and tsdrtools, which every bundle carries), so it answers "how big will
+dependencies \code{\link[=bundle_packages]{bundle_packages()}} downloads alongside \code{package} (plus cli,
+rlang and tsdrtools, which every bundle carries), so it answers "how big will
 this bundle be?" before you make it.
 }
 \details{

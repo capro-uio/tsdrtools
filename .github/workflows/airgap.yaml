@@ -56,7 +56,7 @@ jobs:
           .libPaths(lib)
           untar("bundle.tar.gz", exdir = "unpacked")
           install.packages(
-            "cli",
+            c("cli", "rlang"),
             lib = lib,
             repos = paste0("file://", normalizePath("unpacked/bundle")),
             type = "source"

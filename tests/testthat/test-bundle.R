@@ -20,10 +20,14 @@ describe("bundle_packages()", {
     )
   })
 
-  it("includes cli and tsdrtools when the repository provides them", {
+  it("includes cli, rlang and tsdrtools when the repository provides them", {
     specs <- c(
       fake_package_specs,
-      list(cli = fake_spec(), tsdrtools = fake_spec("cli"))
+      list(
+        cli = fake_spec(),
+        rlang = fake_spec(),
+        tsdrtools = fake_spec(c("cli", "rlang"))
+      )
     )
     repo <- local_fake_repo(specs)
     path <- file.path(withr::local_tempdir(), "bundle")
@@ -38,7 +42,12 @@ describe("bundle_packages()", {
 
     expect_setequal(
       list.files(contrib.url(path, "source"), "tar.gz$"),
-      c("fakeleaf_1.0.0.tar.gz", "cli_1.0.0.tar.gz", "tsdrtools_1.0.0.tar.gz")
+      c(
+        "fakeleaf_1.0.0.tar.gz",
+        "cli_1.0.0.tar.gz",
+        "rlang_1.0.0.tar.gz",
+        "tsdrtools_1.0.0.tar.gz"
+      )
     )
   })
 
@@ -82,10 +91,15 @@ describe("bundle_packages()", {
 
   it("errors when a package fails to download", {
     repo <- local_fake_repo()
-    unlink(file.path(
-      sub("^file://", "", contrib.url(repo, "source")),
+    stopifnot(file.remove(file.path(
+      sub(
+        "^file://(/(?=[A-Za-z]:))?",
+        "",
+        contrib.url(repo, "source"),
+        perl = TRUE
+      ),
       "fakeleaf_1.0.0.tar.gz"
-    ))
+    )))
     path <- file.path(withr::local_tempdir(), "bundle")
 
     expect_error(

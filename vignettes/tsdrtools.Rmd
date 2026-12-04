@@ -86,7 +86,7 @@ xml2
 ## Install tsdrtools on the offline computer
 
 You need tsdrtools on the offline computer too, and you cannot download it there.
-Every bundle includes tsdrtools' only dependency, cli, and tsdrtools itself once it is on CRAN.
+Every bundle includes tsdrtools' only dependencies, cli and rlang, and tsdrtools itself once it is on CRAN.
 So the first time, unpack the bundle and install tsdrtools from it with base R:
 
 ```{r}

@@ -57,8 +57,9 @@ Dependencies are followed recursively through \code{Depends}, \code{Imports} and
 Packages that ship with R itself (see \code{\link[=core_pkgs]{core_pkgs()}}) are left out. Use
 \code{\link[=get_dependency_tree]{get_dependency_tree()}} to preview the list.
 
-The bundle always includes cli, and tsdrtools itself when \code{repos} provides
-it. That means the first step on the offline computer needs only base R:
+The bundle always includes cli and rlang, and tsdrtools itself when
+\code{repos} provides it. That means the first step on the offline computer
+needs only base R:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{untar("mybundle.tar.gz")
 install.packages(

@@ -15,7 +15,7 @@
 
 ## New features
 
-* Bundles always include cli, and tsdrtools when the repository provides it,
+* Bundles always include cli and rlang, and tsdrtools when the repository provides it,
   so tsdrtools can be installed offline from any bundle with base R.
 * `bundle_packages(type = "binary")` bundles pre-built packages.
 * `install_bundle()` skips packages that are already installed at the bundled

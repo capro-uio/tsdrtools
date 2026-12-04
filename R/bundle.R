@@ -12,8 +12,9 @@
 #' Packages that ship with R itself (see [core_pkgs()]) are left out. Use
 #' [get_dependency_tree()] to preview the list.
 #'
-#' The bundle always includes cli, and tsdrtools itself when `repos` provides
-#' it. That means the first step on the offline computer needs only base R:
+#' The bundle always includes cli and rlang, and tsdrtools itself when
+#' `repos` provides it. That means the first step on the offline computer
+#' needs only base R:
 #'
 #' ```r
 #' untar("mybundle.tar.gz")
@@ -99,7 +100,7 @@ bundle_packages <- function(
   repos <- resolve_repos(repos)
   db <- fetch_available(packages, repos, type = type)
 
-  bootstrap <- intersect(c("tsdrtools", "cli"), rownames(db))
+  bootstrap <- intersect(c("tsdrtools", "cli", "rlang"), rownames(db))
   requested <- union(packages, bootstrap)
   needed <- c(
     requested,

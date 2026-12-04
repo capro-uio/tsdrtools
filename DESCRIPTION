@@ -20,6 +20,7 @@ Depends:
     R (>= 4.0.0)
 Imports: 
     cli,
+    rlang,
     tools,
     utils
 Suggests: 
