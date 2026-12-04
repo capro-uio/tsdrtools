@@ -21,6 +21,9 @@
 * `install_bundle()` skips packages that are already installed at the bundled
   version or newer, works on Windows, and returns a `tsdrtools_install` object
   with the build log of every failed package.
+* `bundle_packages()` and `install_bundle()` list packages that declare
+  system requirements (system libraries, compilers), so they can be arranged
+  on the offline machine before installing.
 * Dependencies now include `LinkingTo`, needed to build packages from source.
 * Packages from any CRAN-like repository (CRAN, Bioconductor, R-universe, local
   mirrors) can be bundled.

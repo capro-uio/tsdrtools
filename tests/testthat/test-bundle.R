@@ -23,7 +23,7 @@ describe("bundle_packages()", {
   it("includes cli when the repository provides it", {
     specs <- c(
       fake_package_specs,
-      list(cli = list(imports = character(), code = ""))
+      list(cli = fake_spec())
     )
     repo <- local_fake_repo(specs)
     path <- file.path(withr::local_tempdir(), "bundle")
@@ -40,6 +40,25 @@ describe("bundle_packages()", {
       contrib.url(path, "source"),
       "cli_1.0.0.tar.gz"
     )))
+  })
+
+  it("bundles across several repositories", {
+    leaf_repo <- local_fake_repo(fake_package_specs["fakeleaf"])
+    app_repo <- local_fake_repo(list(fakeapp = fake_spec("fakeleaf")))
+    path <- file.path(withr::local_tempdir(), "bundle")
+
+    bundle_packages(
+      "fakeapp",
+      path,
+      repos = c(leaf = leaf_repo, app = app_repo),
+      archive = FALSE,
+      verbose = FALSE
+    )
+
+    expect_setequal(
+      list.files(utils::contrib.url(path, "source"), "tar.gz$"),
+      c("fakeapp_1.0.0.tar.gz", "fakeleaf_1.0.0.tar.gz")
+    )
   })
 
   it("returns the directory when not archiving", {
@@ -182,6 +201,84 @@ describe("install_bundle()", {
     expect_equal(status$success$success, "failed")
     expect_named(status$error_logs, "fakebroken")
     expect_true(any(grepl("fakebroken", status$error_logs$fakebroken)))
+  })
+
+  it("upgrades packages older than the bundled version", {
+    lib <- withr::local_tempdir()
+    old <- local_fake_repo(list(fakeleaf = fake_spec(version = "0.9.0")))
+    new <- local_fake_repo(list(fakeleaf = fake_spec(version = "1.0.0")))
+    bundle_dir <- withr::local_tempdir()
+    install_bundle(
+      bundle_packages(
+        "fakeleaf",
+        file.path(bundle_dir, "old"),
+        repos = old,
+        verbose = FALSE
+      ),
+      lib = lib,
+      verbose = FALSE
+    )
+
+    status <- install_bundle(
+      bundle_packages(
+        "fakeleaf",
+        file.path(bundle_dir, "new"),
+        repos = new,
+        verbose = FALSE
+      ),
+      lib = lib,
+      verbose = FALSE
+    )
+
+    expect_equal(status$success$version, "1.0.0")
+    expect_equal(
+      as.character(packageVersion("fakeleaf", lib.loc = lib)),
+      "1.0.0"
+    )
+  })
+
+  it("installs without network access from paths with spaces", {
+    withr::local_options(repos = c(CRAN = "http://unreachable.invalid"))
+    repo <- local_fake_repo()
+    dir <- file.path(withr::local_tempdir(), "folder with spaces")
+    lib <- file.path(dir, "my library")
+    dir.create(lib, recursive = TRUE)
+    archive <- bundle_packages(
+      "fakeroot",
+      file.path(dir, "my bundle"),
+      repos = repo,
+      verbose = FALSE
+    )
+
+    status <- install_bundle(archive, lib = lib, verbose = FALSE)
+
+    expect_true(all(status$success$success == "success"))
+  })
+
+  it("installs binary bundles", {
+    skip_if(
+      platform_pkg_type() == "source",
+      "Binary packages are not used on this platform"
+    )
+    repo <- local_fake_repo(
+      fake_package_specs[c("fakeleaf", "fakeroot")],
+      type = "binary"
+    )
+    path <- file.path(withr::local_tempdir(), "bundle")
+    lib <- withr::local_tempdir()
+
+    archive <- bundle_packages(
+      "fakeroot",
+      path,
+      repos = repo,
+      type = "binary",
+      verbose = FALSE
+    )
+    status <- install_bundle(archive, lib = lib, verbose = FALSE)
+
+    expect_false(dir.exists(utils::contrib.url(path, "source")))
+    expect_setequal(status$success$pkg, c("fakeleaf", "fakeroot"))
+    expect_true(all(status$success$success == "success"))
   })
 
   it("reports progress when verbose", {

@@ -32,7 +32,11 @@ must run the same operating system and R minor version as this one.}
 
 \item{verbose}{logical. If function should be talkative.}
 
-\item{...}{additional arguments to \code{\link[utils:download.packages]{utils::download.packages()}}.}
+\item{...}{additional arguments to \code{\link[utils:download.packages]{utils::download.packages()}}.
+
+When \code{verbose = TRUE}, packages that declare system requirements (such as
+compilers or system libraries) are listed, so these can be arranged on the
+offline machine before installing.}
 }
 \value{
 The path to the archive, or to the bundle directory when

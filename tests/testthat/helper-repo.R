@@ -1,45 +1,81 @@
+fake_spec <- function(
+  imports = character(),
+  version = "1.0.0",
+  code = "",
+  sysreqs = NULL
+) {
+  list(imports = imports, version = version, code = code, sysreqs = sysreqs)
+}
+
 fake_package_specs <- list(
-  fakeleaf = list(imports = character(), code = "leaf <- function() 1"),
-  fakeroot = list(
-    imports = c("fakeleaf", "utils"),
-    code = "root <- function() 2"
-  ),
-  fakebroken = list(imports = character(), code = "broken <- function( {")
+  fakeleaf = fake_spec(code = "leaf <- function() 1"),
+  fakeroot = fake_spec(c("fakeleaf", "utils"), code = "root <- function() 2"),
+  fakebroken = fake_spec(code = "broken <- function( {")
 )
 
-write_fake_package <- function(name, spec, src_dir, contrib) {
+write_fake_package <- function(name, spec, src_dir) {
   pkg_dir <- file.path(src_dir, name)
   dir.create(file.path(pkg_dir, "R"), recursive = TRUE)
   description <- c(
     Package = name,
-    Version = "1.0.0",
+    Version = spec$version,
     Title = "Fake Package",
     Description = "Fake package for tests.",
     License = "MIT",
     `Authors@R` = "person('A', 'B', role = c('aut', 'cre'), email = 'a@b.c')"
   )
+  if (!is.null(spec$sysreqs)) {
+    description["SystemRequirements"] <- spec$sysreqs
+  }
   if (length(spec$imports) > 0) {
     description["Imports"] <- paste(spec$imports, collapse = ", ")
   }
   write.dcf(t(description), file.path(pkg_dir, "DESCRIPTION"))
   writeLines("", file.path(pkg_dir, "NAMESPACE"))
   writeLines(spec$code, file.path(pkg_dir, "R", "code.R"))
+  pkg_dir
+}
 
-  withr::local_dir(src_dir)
+tar_fake_package <- function(pkg_dir, contrib) {
+  version <- read.dcf(file.path(pkg_dir, "DESCRIPTION"), "Version")[1, 1]
+  withr::local_dir(dirname(pkg_dir))
   utils::tar(
-    file.path(contrib, paste0(name, "_1.0.0.tar.gz")),
-    name,
+    file.path(contrib, paste0(basename(pkg_dir), "_", version, ".tar.gz")),
+    basename(pkg_dir),
     compression = "gzip",
     tar = "internal"
   )
 }
 
-local_fake_repo <- function(specs = fake_package_specs, env = parent.frame()) {
+build_fake_binary <- function(pkg_dir, contrib, lib) {
+  withr::local_dir(contrib)
+  withr::local_envvar(R_LIBS = lib)
+  status <- system2(
+    file.path(R.home("bin"), "R"),
+    c("CMD", "INSTALL", "--build", "-l", shQuote(lib), shQuote(pkg_dir)),
+    stdout = FALSE,
+    stderr = FALSE
+  )
+  stopifnot(status == 0)
+}
+
+local_fake_repo <- function(
+  specs = fake_package_specs,
+  type = "source",
+  env = parent.frame()
+) {
   root <- withr::local_tempdir(.local_envir = env)
   src_dir <- withr::local_tempdir(.local_envir = env)
-  contrib <- contrib.url(root, "source")
+  contrib <- contrib.url(root, type)
   dir.create(contrib, recursive = TRUE)
-  Map(write_fake_package, names(specs), specs, src_dir, contrib)
-  tools::write_PACKAGES(contrib, type = "source")
+  pkg_dirs <- Map(write_fake_package, names(specs), specs, src_dir)
+
+  if (type == "source") {
+    lapply(pkg_dirs, tar_fake_package, contrib = contrib)
+  } else {
+    lib <- withr::local_tempdir(.local_envir = env)
+    lapply(pkg_dirs, build_fake_binary, contrib = contrib, lib = lib)
+  }
+  tools::write_PACKAGES(contrib, type = index_type(type))
   file_url(root)
 }

@@ -24,7 +24,8 @@ the installation logs of those that failed; see \code{\link[=error_logs]{error_l
 \description{
 Installs every package in a bundle made by \code{\link[=bundle_packages]{bundle_packages()}} that is
 missing from, or older in, the library paths. R works out the install
-order. No internet connection is used.
+order. No internet connection is used. When \code{verbose = TRUE}, packages
+that declare system requirements are listed before installing.
 }
 \examples{
 \donttest{

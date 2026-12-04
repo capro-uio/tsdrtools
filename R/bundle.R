@@ -22,6 +22,10 @@
 #' @template verbose
 #' @param ... additional arguments to [utils::download.packages()].
 #'
+#' When `verbose = TRUE`, packages that declare system requirements (such as
+#' compilers or system libraries) are listed, so these can be arranged on the
+#' offline machine before installing.
+#'
 #' @return The path to the archive, or to the bundle directory when
 #'   `archive = FALSE`, invisibly.
 #' @seealso [install_bundle()] to install the bundle,
@@ -74,7 +78,11 @@ bundle_packages <- function(
   )
   # download.packages() leaves files from file:// repos in place, uncopied
   file.copy(downloaded[, 2], contrib)
-  tools::write_PACKAGES(contrib, type = index_type(type))
+  tools::write_PACKAGES(
+    contrib,
+    fields = "SystemRequirements",
+    type = index_type(type)
+  )
 
   result <- if (archive) archive_bundle(path) else normalizePath(path)
   if (verbose) {
@@ -82,6 +90,12 @@ bundle_packages <- function(
       v = "Bundle created at {.path {result}}.",
       i = "Move it to the offline machine and run {.fn install_bundle}."
     ))
+    bundle_db <- utils::available.packages(
+      repos = file_url(path),
+      type = type,
+      fields = "SystemRequirements"
+    )
+    inform_system_requirements(system_requirements(bundle_db, needed))
   }
   invisible(result)
 }
@@ -90,7 +104,8 @@ bundle_packages <- function(
 #'
 #' Installs every package in a bundle made by [bundle_packages()] that is
 #' missing from, or older in, the library paths. R works out the install
-#' order. No internet connection is used.
+#' order. No internet connection is used. When `verbose = TRUE`, packages
+#' that declare system requirements are listed before installing.
 #'
 #' @param path path to a bundle archive (`.tar.gz`) or an unpacked bundle
 #'   directory.
@@ -119,7 +134,11 @@ install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
   bundle <- locate_bundle(path)
   type <- bundle_type(bundle)
   repo <- file_url(bundle)
-  db <- utils::available.packages(repos = repo, type = type)
+  db <- utils::available.packages(
+    repos = repo,
+    type = type,
+    fields = "SystemRequirements"
+  )
 
   to_install <- rownames(db)[needs_install(db, unique(c(lib, .libPaths())))]
   if (length(to_install) == 0) {
@@ -137,6 +156,7 @@ install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
     cli::cli_inform(
       "Installing {length(to_install)} package{?s} into {.path {lib}}."
     )
+    inform_system_requirements(system_requirements(db, to_install))
   }
   utils::install.packages(
     to_install,
