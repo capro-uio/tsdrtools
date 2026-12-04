@@ -124,7 +124,10 @@ resolve_repos <- function(repos) {
 }
 
 file_url <- function(path) {
-  path <- normalizePath(path, winslash = "/", mustWork = TRUE)
+  path_to_url(normalizePath(path, winslash = "/", mustWork = TRUE))
+}
+
+path_to_url <- function(path) {
   paste0("file://", if (!startsWith(path, "/")) "/", path)
 }
 

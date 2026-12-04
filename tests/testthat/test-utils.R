@@ -68,4 +68,12 @@ describe("file_url()", {
   it("builds a file URL from a path", {
     expect_match(file_url(withr::local_tempdir()), "^file:///[^/]")
   })
+
+  it("adds the slash a Windows drive letter needs", {
+    expect_identical(path_to_url("/home/me/bundle"), "file:///home/me/bundle")
+    expect_identical(
+      path_to_url("C:/Users/me/bundle"),
+      "file:///C:/Users/me/bundle"
+    )
+  })
 })
