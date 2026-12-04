@@ -1,12 +1,8 @@
 url: https://capro.dev/tsdrtools/
 
 template:
+  package: capro.pkgdown
   bootstrap: 5
-
-navbar:
-  structure:
-    left: [intro, reference, articles, news]
-    right: [search, github]
 
 reference:
   - title: Bundle and install
