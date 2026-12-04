@@ -6,7 +6,6 @@
 #'
 #' @export
 tsdrtools_install <- function(success, error_logs) {
-
   stopifnot(is.list(error_logs))
 
   structure(
@@ -14,7 +13,7 @@ tsdrtools_install <- function(success, error_logs) {
       success = as_tsdrtools_status(success),
       error_logs = as_install_error(error_logs)
     ),
-    class = 'tsdrtools_install'
+    class = "tsdrtools_install"
   )
 }
 
@@ -23,13 +22,15 @@ tsdrtools_install <- function(success, error_logs) {
 #'
 #' @export
 as_tsdrtools_install <- function(x) {
-  if(!is.null(names(x)) &
-     all(names(x) %in% c("success", "error_logs"))){
+  if (
+    !is.null(names(x)) &&
+      all(names(x) %in% c("success", "error_logs"))
+  ) {
     tsdrtools_install(
       as_tsdrtools_status(x$success),
       as_install_error(x$error_logs)
     )
-  }else{
+  } else {
     stop("Cannot make object to tsdrtools_install")
   }
 }
@@ -37,18 +38,26 @@ as_tsdrtools_install <- function(x) {
 #' Validate tsdrtools_install
 #' @param x an object
 #' @export
-is_tsdrtools_install <- function(x) inherits(x,'tsdrtools_install')
+is_tsdrtools_install <- function(x) inherits(x, "tsdrtools_install")
 
 
 #' @export
 format.tsdrtools_install <- function(x, ...) {
-  fails <- x$success[match("failed", x$success$success),]
-  succs <- x$success[match("success", x$success$success),]
+  succs <- x$success$pkg[x$success$success == "success"]
+  fails <- x$success$pkg[x$success$success == "failed"]
 
   c(
-    sprintf("# Offline installation status\n"),
-    sprintf("# Installation succeeded for %s packages: %s", nrow(succs), paste0(succs$pkg, collapse = ", ")),
-    sprintf("# Installation *failed* for %s packages: %s", nrow(fails), paste0(fails$pkg, collapse = ", "))
+    "# Offline installation status",
+    sprintf(
+      "# Installation succeeded for %s packages: %s",
+      length(succs),
+      paste(succs, collapse = ", ")
+    ),
+    sprintf(
+      "# Installation *failed* for %s packages: %s",
+      length(fails),
+      paste(fails, collapse = ", ")
+    )
   )
 }
 
@@ -60,12 +69,12 @@ print.tsdrtools_install <- function(x, ...) {
 
 
 #' @export
-as.data.frame.tsdrtools_install <- function(x, ...){
+as.data.frame.tsdrtools_install <- function(x, ...) {
   x$success
 }
 
 #' @export
-as.list.tsdrtools_install <- function(x, ...){
+as.list.tsdrtools_install <- function(x, ...) {
   list(
     x$success,
     x$error_logs
@@ -88,8 +97,8 @@ tsdrtools_status <- function(success, pkg, version) {
       version = version,
       stringsAsFactors = FALSE
     ),
-    class = c('tsdrtools_status', 'data.frame')
-    )
+    class = c("tsdrtools_status", "data.frame")
+  )
 }
 
 #' Create tsdrtools_status
@@ -97,10 +106,12 @@ tsdrtools_status <- function(success, pkg, version) {
 #'
 #' @export
 as_tsdrtools_status <- function(x) {
-  if(!is.null(names(x)) &
-     all(c("success", "pkg", "version") %in% names(x))){
+  if (
+    !is.null(names(x)) &&
+      all(c("success", "pkg", "version") %in% names(x))
+  ) {
     tsdrtools_status(x$success, x$pkg, x$version)
-  }else{
+  } else {
     stop("Cannot make object to tsdrtools_status")
   }
 }
@@ -108,12 +119,14 @@ as_tsdrtools_status <- function(x) {
 #' Validate tsdrtools_status
 #' @param x an object
 #' @export
-is_tsdrtools_status <- function(x) inherits(x,'tsdrtools_status')
+is_tsdrtools_status <- function(x) inherits(x, "tsdrtools_status")
 
 #' Validate tsdrtools_status
 #' @export
 #' @inheritParams is_tsdrtools_status
+# nolint start: object_name_linter. Public alias kept for compatibility.
 is.tsdrtools_status <- function(x) is_tsdrtools_status(x)
+# nolint end
 
 # install_error ----
 #' Constructor for install_error
@@ -122,10 +135,12 @@ is.tsdrtools_status <- function(x) is_tsdrtools_status(x)
 #'
 #' @export
 install_error <- function(x) {
-  if(length(x) > 0) stopifnot(length(names(x)) > 0)
+  if (length(x) > 0) {
+    stopifnot(length(names(x)) > 0)
+  }
   structure(
     x,
-    class = c('install_error')
+    class = c("install_error")
   )
 }
 
@@ -140,17 +155,18 @@ as_install_error <- function(x) {
 #' Validate install_error
 #' @param x an object
 #' @export
-is_install_error <- function(x) inherits(x, 'install_error')
+is_install_error <- function(x) inherits(x, "install_error")
 
 #' Validate install_error
 #' @export
 #' @inheritParams is_install_error
+# nolint start: object_name_linter. Public alias kept for compatibility.
 is.install_error <- function(x) is_install_error(x)
-
+# nolint end
 
 #' @export
 format.install_error <- function(x, ...) {
-  sapply(x, paste0, collapse="\n")
+  vapply(x, paste0, character(1), collapse = "\n")
 }
 
 #' @export
@@ -160,39 +176,45 @@ print.install_error <- function(x, ...) {
 }
 
 
+#' @export
 `[.install_error` <- function(x, i) {
   install_error(NextMethod())
 }
 
-#' Extract error logs from tsdrstools_install-object
+#' Extract error logs from a tsdrtools_install object
 #'
-#' @param x object of class tsdrstools_install
-#' @param package NULL or character vector of package errors to extract. If NULL extracts all.
+#' Prints the installation log of each package that failed to install.
 #'
-#' @return list of errors
+#' @param x object of class `tsdrtools_install`, as returned by
+#'   [install_bundle()]
+#' @param package NULL or character vector of package errors to extract.
+#'   If NULL extracts all.
+#'
+#' @return The selected logs as an `install_error` object, invisibly.
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' status <- tsd_package_install("devtools.zip")
+#' status <- tsdrtools_install(
+#'   tsdrtools_status("failed", "mypkg", "1.0.0"),
+#'   list(mypkg = c("* installing *source* package 'mypkg' ...", "ERROR"))
+#' )
 #' error_logs(status)
-#' }
-error_logs <- function(x, package = NULL){
-  stopifnot(class(x) == "tsdrtools_install")
+error_logs <- function(x, package = NULL) {
+  if (!is_tsdrtools_install(x)) {
+    cli::cli_abort("{.arg x} must be a {.cls tsdrtools_install} object.")
+  }
+  available <- names(x$error_logs)
+  if (is.null(package)) {
+    package <- available
+  }
+  unknown <- setdiff(package, available)
+  if (length(unknown) > 0) {
+    cli::cli_abort("No error log for {.pkg {unknown}}.")
+  }
 
-  if(is.null(package)) package <- names(x$error_logs)
-  stopifnot(package %in% names(x$error_logs))
-
-  idx <- match(package, names(x$error_logs))
-
-  jj <- sapply(idx,
-               function(i) paste(paste0("####\t", names(x$error_logs)[i]),
-                                 paste0(x$error_logs[[i]], collapse="\n"), sep="\n")
-  )
-
-  k <- sapply(jj, cat, sep = "\n")
-
-  ret <- lapply(idx, function(i) x$error_logs[i])
-
-  invisible(ret)
+  for (pkg in package) {
+    cli::cli_h2(pkg)
+    cli::cli_verbatim(x$error_logs[[pkg]])
+  }
+  invisible(x$error_logs[package])
 }

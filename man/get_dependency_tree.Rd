@@ -6,34 +6,37 @@
 \usage{
 get_dependency_tree(
   package,
-  i = 1,
-  type = c("Depends", "Imports"),
+  type = c("Depends", "Imports", "LinkingTo"),
   repos = getOption("repos"),
   verbose = TRUE,
   ...
 )
 }
 \arguments{
-\item{package}{name of package. character.}
+\item{package}{character. Name of the package.}
 
-\item{i}{integer. Used in recursive call to package dependency retrieval.}
+\item{type}{Character vector, a subset of
+\code{c("Depends", "Imports", "LinkingTo", "Suggests", "Enhances")}.
+\code{LinkingTo} is needed to build packages from source.}
 
-\item{type}{Character vector, a subset of c("Depends", "Imports", "LinkingTo", "Suggests", "Enhances")}
-
-\item{repos}{character vector. Addresses of CRAN mirror(s)}
+\item{repos}{character vector. URLs of the repositories to download
+from, such as a CRAN mirror. Defaults to \code{getOption("repos")}, using
+the Posit cloud mirror if no CRAN mirror is set.}
 
 \item{verbose}{logical. If function should be talkative.}
 
-\item{...}{additional arguments to functions \code{\link[utils]{available.packages}}}
+\item{...}{additional arguments to \code{\link[utils:available.packages]{utils::available.packages()}}}
 }
 \value{
-character vector of unique packages
+character vector of unique dependencies, excluding core packages
 }
 \description{
-This function will return all package dependencies
-for any given package, including backwards dependency
-for all.
-The function mainly prints out the dependency tree
-in the console, but also returns all packages
-required for build (uniquely).
+Finds every package needed to install \code{package}, following dependencies
+recursively. With \code{verbose = TRUE} the tree is printed, with packages that
+were already listed marked by \code{*} and not expanded again.
+}
+\examples{
+\donttest{
+get_dependency_tree("cli", repos = "https://cloud.r-project.org")
+}
 }

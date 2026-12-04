@@ -2,24 +2,27 @@
 % Please edit documentation in R/tsdrtools-classes.R
 \name{error_logs}
 \alias{error_logs}
-\title{Extract error logs from tsdrstools_install-object}
+\title{Extract error logs from a tsdrtools_install object}
 \usage{
 error_logs(x, package = NULL)
 }
 \arguments{
-\item{x}{object of class tsdrstools_install}
+\item{x}{object of class \code{tsdrtools_install}, as returned by
+\code{\link[=install_bundle]{install_bundle()}}}
 
-\item{package}{NULL or character vector of package errors to extract. If NULL extracts all.}
+\item{package}{NULL or character vector of package errors to extract.
+If NULL extracts all.}
 }
 \value{
-list of errors
+The selected logs as an \code{install_error} object, invisibly.
 }
 \description{
-Extract error logs from tsdrstools_install-object
+Prints the installation log of each package that failed to install.
 }
 \examples{
-\dontrun{
-status <- tsd_package_install("devtools.zip")
+status <- tsdrtools_install(
+  tsdrtools_status("failed", "mypkg", "1.0.0"),
+  list(mypkg = c("* installing *source* package 'mypkg' ...", "ERROR"))
+)
 error_logs(status)
-}
 }

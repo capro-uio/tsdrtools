@@ -1,71 +1,89 @@
-test_that("tsdrtools_install-class works", {
+example_status <- function() {
+  data.frame(
+    pkg = c("clipr", "lme4", "Matrix"),
+    success = c("success", "failed", "success"),
+    version = c("1.0", "2.3", "1.6"),
+    stringsAsFactors = FALSE
+  )
+}
 
-  expect_error(tsdrtools_install())
+describe("tsdrtools_install()", {
+  it("validates its inputs", {
+    expect_error(tsdrtools_install())
+    expect_error(tsdrtools_install(success = list()))
+    expect_error(tsdrtools_install(success = list(), error_logs = list()))
+    expect_error(tsdrtools_install(success = data.frame(), error_logs = list()))
+  })
 
-  expect_error(tsdrtools_install(success = list()))
+  it("constructs the class", {
+    j <- tsdrtools_install(success = example_status(), error_logs = list())
 
-  expect_error(tsdrtools_install(success = list(),
-                                 error_logs = list()))
+    expect_s3_class(j, "tsdrtools_install")
+    expect_true(is_tsdrtools_install(j))
+    expect_false(is_tsdrtools_install(as.list(j)))
+    expect_s3_class(as.data.frame(j), "tsdrtools_status")
+  })
 
-  expect_error(tsdrtools_install(success = data.frame(),
-                                 error_logs = list()))
+  it("prints every succeeded and failed package", {
+    j <- tsdrtools_install(example_status(), list(lme4 = "error"))
+    expect_snapshot(print(j))
+  })
 
-  success <- data.frame(pkg = c("clipr", "lme4"),
-                        success = c("success", "failed"),
-                        version = c("1.0", "2.3"),
-                        stringsAsFactors = FALSE)
-
-  j <- tsdrtools_install(success = success,
-                         error_logs = list())
-
-  expect_equal(class(j), "tsdrtools_install")
-
-  expect_true(is_tsdrtools_install(j))
-  expect_false(is_tsdrtools_install(as.list(j)))
-
+  it("is created from a list", {
+    j <- as_tsdrtools_install(list(
+      success = example_status(),
+      error_logs = list()
+    ))
+    expect_true(is_tsdrtools_install(j))
+    expect_error(as_tsdrtools_install(list(a = 1)), "Cannot make")
+  })
 })
 
-test_that("tsdrtools_status-class works", {
+describe("tsdrtools_status()", {
+  it("validates its inputs", {
+    expect_error(tsdrtools_status())
+    expect_error(as_tsdrtools_status(list(a = 1)), "Cannot make")
+  })
 
-  expect_error(tsdrtools_status())
-
-
-  expect_error(tsdrtools_status(success = data.frame()))
-
-  success <- data.frame(pkg = c("clipr", "lme4"),
-                        success = c("success", "failed"),
-                        version = c("1.0", "2.3"),
-                        stringsAsFactors = FALSE)
-
-  k <- as_tsdrtools_status(success)
-  expect_true(is_tsdrtools_status(k))
-
+  it("is created from a data.frame", {
+    k <- as_tsdrtools_status(example_status())
+    expect_true(is_tsdrtools_status(k))
+    expect_true(is.tsdrtools_status(k))
+  })
 })
 
-test_that("install_error-class works", {
+describe("install_error()", {
+  it("requires names", {
+    expect_error(install_error())
+    expect_error(install_error(list("unnamed")))
+  })
 
-  expect_error(install_error())
+  it("constructs and subsets the class", {
+    kk <- as_install_error(list(
+      pkg1 = c("some", "error"),
+      pkg2 = c("another", "error")
+    ))
 
-  err_lo <- list(pkg1 = c("some", "error"),
-                pkg2 = c("another", "error", "to", "catch"))
-
-  kk <- as_install_error(err_lo)
-
-  expect_true(is_install_error(kk))
+    expect_true(is_install_error(kk))
+    expect_true(is.install_error(kk))
+    expect_true(is_install_error(kk["pkg1"]))
+    expect_snapshot(print(kk))
+  })
 })
 
+describe("error_logs()", {
+  status <- tsdrtools_install(example_status(), list(lme4 = c("some", "error")))
 
-test_that("error_logs-class works", {
+  it("prints all logs by default", {
+    expect_snapshot(logs <- error_logs(status))
+    expect_named(logs, "lme4")
+  })
 
-  success <- data.frame(pkg = c("clipr", "lme4"),
-                        success = c("success", "failed"),
-                        version = c("1.0", "2.3"),
-                        stringsAsFactors = FALSE)
+  it("errors on packages without a log", {
+    expect_error(error_logs(status, "clipr"), "No error log")
+  })
 
-  j <- tsdrtools_install(success = success,
-                         error_logs = list(lme4 = c("some", "error")))
-
-  expect_output(error_logs(j), "lme4")
-  expect_output(error_logs(j, "lme4"), "lme4")
-  expect_error(error_logs(j, "clipr"))
+  it("errors on objects of the wrong class", {
+    expect_error(error_logs(list()), "tsdrtools_install")
+  })
 })

@@ -1,1 +1,1 @@
-#' @param package name of package. character.
+#' @param package character. Name of the package.
