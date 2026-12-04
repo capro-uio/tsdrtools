@@ -2,15 +2,59 @@
 % Please edit documentation in R/tsdrtools-classes.R
 \name{tsdrtools_install}
 \alias{tsdrtools_install}
-\title{Constructor for tsdrtools_install}
+\alias{as_tsdrtools_install}
+\alias{is_tsdrtools_install}
+\title{Installation results}
 \usage{
 tsdrtools_install(success, error_logs)
+
+as_tsdrtools_install(x)
+
+is_tsdrtools_install(x)
 }
 \arguments{
-\item{success}{data.frame of class \code{tsdrtools_status}}
+\item{success}{A data frame with columns \code{success}, \code{pkg} and \code{version},
+such as a \code{tsdrtools_status}.}
 
-\item{error_logs}{list of class \code{install_error}}
+\item{error_logs}{A named list of character vectors, one per failed
+package.}
+
+\item{x}{An object.}
+}
+\value{
+\code{tsdrtools_install()} and \code{as_tsdrtools_install()} return a
+\code{tsdrtools_install} object. \code{is_tsdrtools_install()} returns \code{TRUE} or
+\code{FALSE}.
 }
 \description{
-Constructor for tsdrtools_install
+\code{\link[=install_bundle]{install_bundle()}} returns a \code{tsdrtools_install} object: a list holding
+the status of every package it tried to install (\code{success}, a
+\code{tsdrtools_status} data frame) and the build log of each package that
+failed (\code{error_logs}, an \code{install_error} list). Printing it gives a short
+summary; \code{\link[=error_logs]{error_logs()}} prints the logs.
 }
+\details{
+You rarely need to build one yourself. The constructors are exported so
+results can be saved, reloaded and inspected later.
+}
+\examples{
+result <- tsdrtools_install(
+  tsdrtools_status(
+    success = c("success", "failed"),
+    pkg = c("glue", "xml2"),
+    version = c("1.8.0", "1.3.6")
+  ),
+  error_logs = list(xml2 = c("checking for libxml-2.0... no", "ERROR"))
+)
+result
+
+as.data.frame(result)
+is_tsdrtools_install(result)
+}
+\seealso{
+Other installation results:
+\code{\link[=error_logs]{error_logs()}},
+\code{\link[=install_error]{install_error()}},
+\code{\link[=tsdrtools_status]{tsdrtools_status()}}
+}
+\concept{installation results}

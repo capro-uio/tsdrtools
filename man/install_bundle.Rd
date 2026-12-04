@@ -7,37 +7,56 @@
 install_bundle(path, lib = .libPaths()[1], verbose = TRUE, ...)
 }
 \arguments{
-\item{path}{path to a bundle archive (\code{.tar.gz}) or an unpacked bundle
+\item{path}{Path to a bundle archive (\code{.tar.gz}) or an unpacked bundle
 directory.}
 
-\item{lib}{library directory to install to.}
+\item{lib}{Library directory to install to. Defaults to the first library
+on \code{\link[=.libPaths]{.libPaths()}}. On HPC systems, a project library that compute nodes
+can reach is often a better choice than your home directory.}
 
-\item{verbose}{logical. If function should be talkative.}
+\item{verbose}{Print progress and notices? Set to \code{FALSE} for silent use
+in scripts.}
 
-\item{...}{additional arguments to \code{\link[utils:install.packages]{utils::install.packages()}}, such as
-\code{INSTALL_opts}, \code{configure.vars} or \code{Ncpus}.}
+\item{...}{Further arguments to \code{\link[utils:install.packages]{utils::install.packages()}}, such as
+\code{Ncpus} to build several packages in parallel, or \code{INSTALL_opts} and
+\code{configure.vars} for packages that need build settings.}
 }
 \value{
-A \code{tsdrtools_install} object with the status of each package and
-the installation logs of those that failed; see \code{\link[=error_logs]{error_logs()}}.
+A \link{tsdrtools_install} object with the status of each package, and
+the build log of each package that failed.
 }
 \description{
-Installs every package in a bundle made by \code{\link[=bundle_packages]{bundle_packages()}} that is
-missing from, or older in, the library paths. R works out the install
-order. No internet connection is used. When \code{verbose = TRUE}, packages
-that declare system requirements are listed before installing.
+Installs the packages in a bundle made by \code{\link[=bundle_packages]{bundle_packages()}}, without
+any internet connection. R works out the install order. Packages already
+installed at the bundled version or newer are skipped, so installing the
+same bundle twice is harmless.
+}
+\details{
+Installation carries on past packages that fail. Afterwards, print the
+result for a summary and pass it to \code{\link[=error_logs]{error_logs()}} to read why each
+failure happened. With \code{verbose = TRUE}, packages that declare system
+requirements are listed before installing, since those are the usual
+cause.
 }
 \examples{
 \donttest{
 bundle <- bundle_packages(
-  "cli",
-  path = file.path(tempdir(), "cli-bundle"),
+  "glue",
+  path = file.path(tempdir(), "glue-bundle"),
   repos = "https://cloud.r-project.org",
   verbose = FALSE
 )
+
+# on the offline computer
 lib <- file.path(tempdir(), "library")
 dir.create(lib)
-status <- install_bundle(bundle, lib = lib)
-status
+result <- install_bundle(bundle, lib = lib)
+result
+error_logs(result)
 }
 }
+\seealso{
+Other bundling:
+\code{\link[=bundle_packages]{bundle_packages()}}
+}
+\concept{bundling}

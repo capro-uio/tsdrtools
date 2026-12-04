@@ -1,9 +1,11 @@
-#' R core packages
+#' Packages that ship with R
 #'
-#' Packages that ship with every R installation and therefore never need to
-#' be bundled.
+#' Lists the base packages every R installation has, such as utils and
+#' stats. [bundle_packages()] and [get_dependency_tree()] leave these out,
+#' since they cannot be installed separately.
 #'
-#' @return character vector of R core-packages
+#' @return Character vector of package names.
+#' @family dependencies
 #' @export
 #' @examples
 #' core_pkgs()
@@ -11,24 +13,37 @@ core_pkgs <- function() {
   unname(utils::installed.packages(priority = "base")[, "Package"])
 }
 
-#' Get package dependency tree
+#' Preview the dependencies of a package
 #'
-#' Finds every package needed to install `package`, following dependencies
-#' recursively. With `verbose = TRUE` the tree is printed, with packages that
-#' were already listed marked by `*` and not expanded again.
+#' Lists every package needed to install `package`, following dependencies
+#' recursively. It is the list [bundle_packages()] will download, so it
+#' answers "how big will this bundle be?" before you make it.
+#'
+#' With `verbose = TRUE` the dependencies print as a tree. A package that
+#' appears more than once is expanded the first time only, and marked with
+#' `*` after that.
 #'
 #' @template package
-#' @param type Character vector, a subset of
-#'   `c("Depends", "Imports", "LinkingTo", "Suggests", "Enhances")`.
-#'   `LinkingTo` is needed to build packages from source.
+#' @param type Which kinds of dependency to follow, any of `"Depends"`,
+#'   `"Imports"`, `"LinkingTo"`, `"Suggests"` and `"Enhances"`. The default
+#'   matches what installing a package requires.
 #' @template repos
 #' @template verbose
-#' @param ... additional arguments to [utils::available.packages()]
-#' @return character vector of unique dependencies, excluding core packages
+#' @param ... Further arguments to [utils::available.packages()].
+#' @return The dependencies, excluding [core_pkgs()], as a character vector,
+#'   invisibly.
+#' @family dependencies
 #' @export
 #' @examples
 #' \donttest{
-#' get_dependency_tree("cli", repos = "https://cloud.r-project.org")
+#' get_dependency_tree("glue", repos = "https://cloud.r-project.org")
+#'
+#' deps <- get_dependency_tree(
+#'   "ggplot2",
+#'   repos = "https://cloud.r-project.org",
+#'   verbose = FALSE
+#' )
+#' length(deps)
 #' }
 get_dependency_tree <- function(
   package,

@@ -1,0 +1,42 @@
+url: https://capro.dev/tsdrtools/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+  - title: Bundle and install
+    desc: Make a bundle on a computer with internet access, and install it on one without.
+    contents:
+      - bundle_packages
+      - install_bundle
+  - title: Installation results
+    desc: What `install_bundle()` returns, and how to read the logs of failed installs.
+    contents:
+      - error_logs
+      - tsdrtools_install
+      - tsdrtools_status
+      - install_error
+  - title: Dependencies
+    contents:
+      - get_dependency_tree
+      - core_pkgs
+  - title: Package
+    contents:
+      - tsdrtools-package
+
+articles:
+  - title: Using tsdrtools
+    navbar: ~
+    contents:
+      - troubleshooting
+  - title: TSD
+    navbar: TSD
+    contents:
+      - tsd
+      - slurm-setup
+      - rstudio-tsd-install

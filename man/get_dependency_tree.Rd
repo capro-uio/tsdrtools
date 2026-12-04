@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{get_dependency_tree}
 \alias{get_dependency_tree}
-\title{Get package dependency tree}
+\title{Preview the dependencies of a package}
 \usage{
 get_dependency_tree(
   package,
@@ -13,30 +13,50 @@ get_dependency_tree(
 )
 }
 \arguments{
-\item{package}{character. Name of the package.}
+\item{package}{Name of the package.}
 
-\item{type}{Character vector, a subset of
-\code{c("Depends", "Imports", "LinkingTo", "Suggests", "Enhances")}.
-\code{LinkingTo} is needed to build packages from source.}
+\item{type}{Which kinds of dependency to follow, any of \code{"Depends"},
+\code{"Imports"}, \code{"LinkingTo"}, \code{"Suggests"} and \code{"Enhances"}. The default
+matches what installing a package requires.}
 
-\item{repos}{character vector. URLs of the repositories to download
-from, such as a CRAN mirror. Defaults to \code{getOption("repos")}, using
-the Posit cloud mirror if no CRAN mirror is set.}
+\item{repos}{URLs of the CRAN-like repositories to download from, such
+as a CRAN mirror, Bioconductor or R-universe. Defaults to
+\code{getOption("repos")}, using the Posit cloud CRAN mirror if no mirror is
+set.}
 
-\item{verbose}{logical. If function should be talkative.}
+\item{verbose}{Print progress and notices? Set to \code{FALSE} for silent use
+in scripts.}
 
-\item{...}{additional arguments to \code{\link[utils:available.packages]{utils::available.packages()}}}
+\item{...}{Further arguments to \code{\link[utils:available.packages]{utils::available.packages()}}.}
 }
 \value{
-character vector of unique dependencies, excluding core packages
+The dependencies, excluding \code{\link[=core_pkgs]{core_pkgs()}}, as a character vector,
+invisibly.
 }
 \description{
-Finds every package needed to install \code{package}, following dependencies
-recursively. With \code{verbose = TRUE} the tree is printed, with packages that
-were already listed marked by \code{*} and not expanded again.
+Lists every package needed to install \code{package}, following dependencies
+recursively. It is the list \code{\link[=bundle_packages]{bundle_packages()}} will download, so it
+answers "how big will this bundle be?" before you make it.
+}
+\details{
+With \code{verbose = TRUE} the dependencies print as a tree. A package that
+appears more than once is expanded the first time only, and marked with
+\code{*} after that.
 }
 \examples{
 \donttest{
-get_dependency_tree("cli", repos = "https://cloud.r-project.org")
+get_dependency_tree("glue", repos = "https://cloud.r-project.org")
+
+deps <- get_dependency_tree(
+  "ggplot2",
+  repos = "https://cloud.r-project.org",
+  verbose = FALSE
+)
+length(deps)
 }
 }
+\seealso{
+Other dependencies:
+\code{\link[=core_pkgs]{core_pkgs()}}
+}
+\concept{dependencies}

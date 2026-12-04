@@ -1,44 +1,76 @@
-#' Bundle packages for an offline install
+#' Bundle packages for an offline computer
 #'
-#' Downloads `packages` and all their recursive dependencies into a local,
-#' CRAN-like repository and, by default, packs it into a single `.tar.gz`
-#' archive. Move the archive to the offline machine (for example by importing
-#' it to TSD) and install from it with [install_bundle()].
+#' Downloads `packages` and every package they need into a bundle: a small,
+#' CRAN-like repository packed into one `.tar.gz` file. Move that file to the
+#' offline computer however you normally move files there (for TSD, the
+#' import portal) and install from it with [install_bundle()].
 #'
-#' The bundle always includes 'cli' (and 'tsdrtools' when `repos` provides
-#' it), so tsdrtools itself can be installed on the offline machine from the
-#' bundle with base R alone:
-#'   `install.packages("tsdrtools", repos = "file:///path/to/bundle",
-#'   type = "source")`.
+#' # What goes into a bundle
 #'
-#' @param packages character vector of packages to bundle.
-#' @param path directory to create the bundle in. The archive is written next
-#'   to it, as `<path>.tar.gz`.
+#' Dependencies are followed recursively through `Depends`, `Imports` and
+#' `LinkingTo`, the last of which source builds need for C and C++ headers.
+#' Packages that ship with R itself (see [core_pkgs()]) are left out. Use
+#' [get_dependency_tree()] to preview the list.
+#'
+#' The bundle always includes cli, and tsdrtools itself when `repos` provides
+#' it. That means the first step on the offline computer needs only base R:
+#'
+#' ```r
+#' untar("mybundle.tar.gz")
+#' install.packages(
+#'   "tsdrtools",
+#'   repos = "file:///full/path/to/mybundle",
+#'   type = "source"
+#' )
+#' ```
+#'
+#' # System requirements
+#'
+#' Some packages need software that R cannot install, such as system
+#' libraries or compilers. With `verbose = TRUE`, every bundled package that
+#' declares such requirements is listed, so you can arrange them on the
+#' offline computer before you get there: ask its administrators to install
+#' them, or load them as environment modules on HPC systems.
+#'
+#' @param packages Character vector of packages to bundle.
+#' @param path Directory to create the bundle in. The archive is written next
+#'   to it, as `<path>.tar.gz`, and its name is what the bundle will be
+#'   called on the offline computer.
 #' @template repos
-#' @param type `"source"` (default) works on any platform with the tools to
-#'   build packages. `"binary"` needs no compilers, but the offline machine
-#'   must run the same operating system and R minor version as this one.
-#' @param archive logical, if the bundle should be packed into a `.tar.gz`.
+#' @param type `"source"`, the default, works on any computer that can build
+#'   packages. `"binary"` needs no compilers on the offline computer, but it
+#'   must run the same operating system and R minor version (for example
+#'   4.5) as the computer that made the bundle. Linux has no binary packages
+#'   on CRAN, so use `"source"` there.
+#' @param archive Pack the bundle into a `.tar.gz`? Set to `FALSE` to keep
+#'   only the directory.
 #' @template verbose
-#' @param ... additional arguments to [utils::download.packages()].
-#'
-#' When `verbose = TRUE`, packages that declare system requirements (such as
-#' compilers or system libraries) are listed, so these can be arranged on the
-#' offline machine before installing.
+#' @param ... Further arguments to [utils::download.packages()].
 #'
 #' @return The path to the archive, or to the bundle directory when
 #'   `archive = FALSE`, invisibly.
-#' @seealso [install_bundle()] to install the bundle,
-#'   [get_dependency_tree()] to preview what will be included.
+#' @family bundling
 #' @export
 #' @examples
 #' \donttest{
+#' # on a computer with internet access
 #' bundle <- bundle_packages(
-#'   "cli",
-#'   path = file.path(tempdir(), "cli-bundle"),
+#'   "glue",
+#'   path = file.path(tempdir(), "glue-bundle"),
 #'   repos = "https://cloud.r-project.org"
 #' )
 #' bundle
+#'
+#' # several packages, from CRAN and Bioconductor
+#' bundle_packages(
+#'   c("glue", "BiocGenerics"),
+#'   path = file.path(tempdir(), "analysis-bundle"),
+#'   repos = c(
+#'     CRAN = "https://cloud.r-project.org",
+#'     BioCsoft = "https://bioconductor.org/packages/release/bioc"
+#'   ),
+#'   verbose = FALSE
+#' )
 #' }
 bundle_packages <- function(
   packages,
@@ -102,33 +134,46 @@ bundle_packages <- function(
 
 #' Install packages from a bundle
 #'
-#' Installs every package in a bundle made by [bundle_packages()] that is
-#' missing from, or older in, the library paths. R works out the install
-#' order. No internet connection is used. When `verbose = TRUE`, packages
-#' that declare system requirements are listed before installing.
+#' Installs the packages in a bundle made by [bundle_packages()], without
+#' any internet connection. R works out the install order. Packages already
+#' installed at the bundled version or newer are skipped, so installing the
+#' same bundle twice is harmless.
 #'
-#' @param path path to a bundle archive (`.tar.gz`) or an unpacked bundle
+#' Installation carries on past packages that fail. Afterwards, print the
+#' result for a summary and pass it to [error_logs()] to read why each
+#' failure happened. With `verbose = TRUE`, packages that declare system
+#' requirements are listed before installing, since those are the usual
+#' cause.
+#'
+#' @param path Path to a bundle archive (`.tar.gz`) or an unpacked bundle
 #'   directory.
-#' @param lib library directory to install to.
+#' @param lib Library directory to install to. Defaults to the first library
+#'   on [.libPaths()]. On HPC systems, a project library that compute nodes
+#'   can reach is often a better choice than your home directory.
 #' @template verbose
-#' @param ... additional arguments to [utils::install.packages()], such as
-#'   `INSTALL_opts`, `configure.vars` or `Ncpus`.
+#' @param ... Further arguments to [utils::install.packages()], such as
+#'   `Ncpus` to build several packages in parallel, or `INSTALL_opts` and
+#'   `configure.vars` for packages that need build settings.
 #'
-#' @return A `tsdrtools_install` object with the status of each package and
-#'   the installation logs of those that failed; see [error_logs()].
+#' @return A [tsdrtools_install] object with the status of each package, and
+#'   the build log of each package that failed.
+#' @family bundling
 #' @export
 #' @examples
 #' \donttest{
 #' bundle <- bundle_packages(
-#'   "cli",
-#'   path = file.path(tempdir(), "cli-bundle"),
+#'   "glue",
+#'   path = file.path(tempdir(), "glue-bundle"),
 #'   repos = "https://cloud.r-project.org",
 #'   verbose = FALSE
 #' )
+#'
+#' # on the offline computer
 #' lib <- file.path(tempdir(), "library")
 #' dir.create(lib)
-#' status <- install_bundle(bundle, lib = lib)
-#' status
+#' result <- install_bundle(bundle, lib = lib)
+#' result
+#' error_logs(result)
 #' }
 install_bundle <- function(path, lib = .libPaths()[1], verbose = TRUE, ...) {
   bundle <- locate_bundle(path)

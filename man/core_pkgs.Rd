@@ -2,17 +2,23 @@
 % Please edit documentation in R/utils.R
 \name{core_pkgs}
 \alias{core_pkgs}
-\title{R core packages}
+\title{Packages that ship with R}
 \usage{
 core_pkgs()
 }
 \value{
-character vector of R core-packages
+Character vector of package names.
 }
 \description{
-Packages that ship with every R installation and therefore never need to
-be bundled.
+Lists the base packages every R installation has, such as utils and
+stats. \code{\link[=bundle_packages]{bundle_packages()}} and \code{\link[=get_dependency_tree]{get_dependency_tree()}} leave these out,
+since they cannot be installed separately.
 }
 \examples{
 core_pkgs()
 }
+\seealso{
+Other dependencies:
+\code{\link[=get_dependency_tree]{get_dependency_tree()}}
+}
+\concept{dependencies}

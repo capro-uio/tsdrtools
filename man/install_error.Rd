@@ -2,13 +2,43 @@
 % Please edit documentation in R/tsdrtools-classes.R
 \name{install_error}
 \alias{install_error}
-\title{Constructor for install_error}
+\alias{as_install_error}
+\alias{is_install_error}
+\alias{is.install_error}
+\title{Installation error logs}
 \usage{
 install_error(x)
+
+as_install_error(x)
+
+is_install_error(x)
+
+is.install_error(x)
 }
 \arguments{
-\item{x}{named list of installation errors}
+\item{x}{For \code{install_error()} and \code{as_install_error()}, a named list of
+character vectors, one per package. Otherwise any object.}
+}
+\value{
+\code{install_error()} and \code{as_install_error()} return an
+\code{install_error} object. \code{is_install_error()} returns \code{TRUE} or \code{FALSE}.
 }
 \description{
-Constructor for install_error
+A named list with the build log of each package that failed to install,
+found in the \code{error_logs} element of a \link{tsdrtools_install} object. Use
+\code{\link[=error_logs]{error_logs()}} to print them with headings.
 }
+\examples{
+logs <- install_error(
+  list(xml2 = c("checking for libxml-2.0... no", "ERROR"))
+)
+logs
+is_install_error(logs)
+}
+\seealso{
+Other installation results:
+\code{\link[=error_logs]{error_logs()}},
+\code{\link[=tsdrtools_install]{tsdrtools_install()}},
+\code{\link[=tsdrtools_status]{tsdrtools_status()}}
+}
+\concept{installation results}

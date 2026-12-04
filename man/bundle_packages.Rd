@@ -2,7 +2,7 @@
 % Please edit documentation in R/bundle.R
 \name{bundle_packages}
 \alias{bundle_packages}
-\title{Bundle packages for an offline install}
+\title{Bundle packages for an offline computer}
 \usage{
 bundle_packages(
   packages,
@@ -15,56 +15,91 @@ bundle_packages(
 )
 }
 \arguments{
-\item{packages}{character vector of packages to bundle.}
+\item{packages}{Character vector of packages to bundle.}
 
-\item{path}{directory to create the bundle in. The archive is written next
-to it, as \verb{<path>.tar.gz}.}
+\item{path}{Directory to create the bundle in. The archive is written next
+to it, as \verb{<path>.tar.gz}, and its name is what the bundle will be
+called on the offline computer.}
 
-\item{repos}{character vector. URLs of the repositories to download
-from, such as a CRAN mirror. Defaults to \code{getOption("repos")}, using
-the Posit cloud mirror if no CRAN mirror is set.}
+\item{repos}{URLs of the CRAN-like repositories to download from, such
+as a CRAN mirror, Bioconductor or R-universe. Defaults to
+\code{getOption("repos")}, using the Posit cloud CRAN mirror if no mirror is
+set.}
 
-\item{type}{\code{"source"} (default) works on any platform with the tools to
-build packages. \code{"binary"} needs no compilers, but the offline machine
-must run the same operating system and R minor version as this one.}
+\item{type}{\code{"source"}, the default, works on any computer that can build
+packages. \code{"binary"} needs no compilers on the offline computer, but it
+must run the same operating system and R minor version (for example
+4.5) as the computer that made the bundle. Linux has no binary packages
+on CRAN, so use \code{"source"} there.}
 
-\item{archive}{logical, if the bundle should be packed into a \code{.tar.gz}.}
+\item{archive}{Pack the bundle into a \code{.tar.gz}? Set to \code{FALSE} to keep
+only the directory.}
 
-\item{verbose}{logical. If function should be talkative.}
+\item{verbose}{Print progress and notices? Set to \code{FALSE} for silent use
+in scripts.}
 
-\item{...}{additional arguments to \code{\link[utils:download.packages]{utils::download.packages()}}.
-
-When \code{verbose = TRUE}, packages that declare system requirements (such as
-compilers or system libraries) are listed, so these can be arranged on the
-offline machine before installing.}
+\item{...}{Further arguments to \code{\link[utils:download.packages]{utils::download.packages()}}.}
 }
 \value{
 The path to the archive, or to the bundle directory when
 \code{archive = FALSE}, invisibly.
 }
 \description{
-Downloads \code{packages} and all their recursive dependencies into a local,
-CRAN-like repository and, by default, packs it into a single \code{.tar.gz}
-archive. Move the archive to the offline machine (for example by importing
-it to TSD) and install from it with \code{\link[=install_bundle]{install_bundle()}}.
+Downloads \code{packages} and every package they need into a bundle: a small,
+CRAN-like repository packed into one \code{.tar.gz} file. Move that file to the
+offline computer however you normally move files there (for TSD, the
+import portal) and install from it with \code{\link[=install_bundle]{install_bundle()}}.
 }
-\details{
-The bundle always includes 'cli' (and 'tsdrtools' when \code{repos} provides
-it), so tsdrtools itself can be installed on the offline machine from the
-bundle with base R alone:
-\code{install.packages("tsdrtools", repos = "file:///path/to/bundle", type = "source")}.
+\section{What goes into a bundle}{
+Dependencies are followed recursively through \code{Depends}, \code{Imports} and
+\code{LinkingTo}, the last of which source builds need for C and C++ headers.
+Packages that ship with R itself (see \code{\link[=core_pkgs]{core_pkgs()}}) are left out. Use
+\code{\link[=get_dependency_tree]{get_dependency_tree()}} to preview the list.
+
+The bundle always includes cli, and tsdrtools itself when \code{repos} provides
+it. That means the first step on the offline computer needs only base R:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{untar("mybundle.tar.gz")
+install.packages(
+  "tsdrtools",
+  repos = "file:///full/path/to/mybundle",
+  type = "source"
+)
+}\if{html}{\out{</div>}}
 }
+
+\section{System requirements}{
+Some packages need software that R cannot install, such as system
+libraries or compilers. With \code{verbose = TRUE}, every bundled package that
+declares such requirements is listed, so you can arrange them on the
+offline computer before you get there: ask its administrators to install
+them, or load them as environment modules on HPC systems.
+}
+
 \examples{
 \donttest{
+# on a computer with internet access
 bundle <- bundle_packages(
-  "cli",
-  path = file.path(tempdir(), "cli-bundle"),
+  "glue",
+  path = file.path(tempdir(), "glue-bundle"),
   repos = "https://cloud.r-project.org"
 )
 bundle
+
+# several packages, from CRAN and Bioconductor
+bundle_packages(
+  c("glue", "BiocGenerics"),
+  path = file.path(tempdir(), "analysis-bundle"),
+  repos = c(
+    CRAN = "https://cloud.r-project.org",
+    BioCsoft = "https://bioconductor.org/packages/release/bioc"
+  ),
+  verbose = FALSE
+)
 }
 }
 \seealso{
-\code{\link[=install_bundle]{install_bundle()}} to install the bundle,
-\code{\link[=get_dependency_tree]{get_dependency_tree()}} to preview what will be included.
+Other bundling:
+\code{\link[=install_bundle]{install_bundle()}}
 }
+\concept{bundling}

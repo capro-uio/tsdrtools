@@ -15,71 +15,76 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 status](https://www.r-pkg.org/badges/version/tsdrtools)](https://CRAN.R-project.org/package=tsdrtools)
 <!-- badges: end -->
 
-The goal of tsdrtools is to make it easier for R users of TSD to install
-packages that fail install using the TSD mini-CRAN. Certain R-packages
-require compilation outside of TSD before they can be installed, and as
-such can be burdensom for some users to administer. While the package is
-developed with the offline TSD server in mind, it works for any offline
-or air-gapped computer.
+tsdrtools installs R packages on computers that cannot reach the
+internet.
 
-Since packages often have a myriad of dependencies, this process can
-become increasingly cumbersome, as all these extra packages also need to
-be obtained, which again might require special compilation.
+On a computer that can, `bundle_packages()` downloads the packages you
+ask for, and every package they depend on, into a single `.tar.gz` file.
+You carry that file across to the offline computer, and
+`install_bundle()` installs everything in it, in the right order, and
+reports what failed and why.
 
-In the two step procedure here, a package is downloaded together with
-all its dependencies into a bundle (a small CRAN-like repository in one
-`.tar.gz` file), moved to the offline computer, and installed there.
+It was written for
+[TSD](https://www.uio.no/english/services/it/research/sensitive-data/),
+the University of Oslo’s platform for sensitive data, and works on any
+offline or air-gapped computer.
 
 ## Installation
+
+On the computer with internet access:
 
 ``` r
 install.packages("tsdrtools")
 ```
 
-Every bundle also contains tsdrtools and its dependency cli, so on the
-offline computer you can install it with base R from any bundle you
-bring in:
+Every bundle carries what tsdrtools needs, so on the offline computer
+you install it from the first bundle you bring across, using base R:
 
 ``` r
-untar("dplyr-bundle.tar.gz")
-install.packages("tsdrtools", repos = "file:///full/path/to/dplyr-bundle", type = "source")
+untar("analysis-bundle.tar.gz")
+install.packages(
+  "tsdrtools",
+  repos = "file:///full/path/to/analysis-bundle",
+  type = "source"
+)
 ```
 
-## Example
-
-This package contains two main functions:
-
-1.  `bundle_packages()` is used on a computer with internet access to
-    download a package and its dependencies into a bundle.
-2.  `install_bundle()` is used on the offline computer, once the bundle
-    is moved there, to install everything in it.
+## Usage
 
 ``` r
 library(tsdrtools)
 
-# with internet access
-bundle_packages("dplyr", path = "dplyr-bundle")
+# on the computer with internet access
+bundle_packages(c("dplyr", "xml2"), path = "analysis-bundle")
 
 # on the offline computer
-status <- install_bundle("dplyr-bundle.tar.gz")
-status
-error_logs(status)
+result <- install_bundle("analysis-bundle.tar.gz")
+result
+error_logs(result)
 ```
 
-Use `type = "binary"` in `bundle_packages()` to bundle pre-built
-packages when the offline computer has no compilers, as long as it runs
-the same operating system and R version.
+Some packages need system software that R cannot install, such as system
+libraries or compilers. `bundle_packages()` lists them when you make the
+bundle, so you can arrange them on the offline computer before you
+arrive: ask its administrators, or load them as environment modules on
+HPC systems.
 
-## Limitations
+Packages can come from any CRAN-like repository: CRAN, Bioconductor,
+R-universe, or your organisation’s own mirror.
 
-Packages must come from CRAN-like repositories, such as CRAN,
-Bioconductor or R-universe; pass several to the `repos` argument.
-Packages only available on GitHub are not supported.
+## Learn more
 
-## Bug reports
+- `vignette("tsdrtools")` walks through the whole workflow, including
+  binary bundles and other repositories.\
+- `vignette("troubleshooting")` covers installs that fail.\
+- `vignette("tsd")` covers what is specific to TSD, and
+  `vignette("slurm-setup")` covers using packages in TSD’s cluster jobs.
 
-Report bugs using [github
-issues](https://github.com/capro-uio/tsdrtools/issues)
+## Getting help
+
+Report bugs and ask questions in [GitHub
+issues](https://github.com/capro-uio/tsdrtools/issues). For a failed
+install, include the output of `error_logs()` and `sessionInfo()`.
 
 ## Code of Conduct
 

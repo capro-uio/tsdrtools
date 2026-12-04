@@ -2,13 +2,14 @@
 title: "Installing RStudio on TSD"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{rstudio-tsd-install}
+  %\VignetteIndexEntry{Installing RStudio on TSD}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
-options(rmarkdown.html_vignette.check_title = FALSE)
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -16,89 +17,75 @@ knitr::opts_chunk$set(
 )
 ```
 
-While installing RStudio is not like installing a package, so this package it self cannot help you with that.
-However, since RStudio has become the most used IDE for R, and is not readily available on TSD, we have compiled here a tutorial on how to get Rstudio working for your TSD project. 
+> This guide was written in 2020, when TSD's Linux machines ran Red Hat 6 and 7.
+> What TSD provides changes over time, so check USIT's current documentation, or ask them, before installing RStudio yourself.
+> If they already provide it for your project, use theirs.
 
-## Switching to RHEL7
-By default all new TSD linux users are allocated a Virtual Machine (VM) using Redhat 6. 
-Unfortunately, there is just a single, very old RStudio that works on this VM. 
-Contact USIT and request that all users on your project be moved to RHEL7 (you can also do this for insgle users if you dont want to move all).
-Remember that new users will still be allocated a RHEL6 VM, so when you get new coworkers, make sure they are given the correct VM from the start, or else RStudio will not work for them.
+RStudio is not an R package, so tsdrtools cannot install it.
+But it is the editor most R users reach for, so here is how we have set it up for a whole TSD project at once: one shared installation, which an administrator can update for everyone by changing a single link.
 
-## Get the latest RStudio
-Go to [Rstudio's webpages](https://docs.posit.co/ide/user/)  and download the latest **tarball** version availale for Fedora 19/Red Hat 7. 
-Import this file into TSD for install. 
+## Check your machine's Linux version
 
+Recent RStudio versions do not run on old Linux versions.
+When this guide was written, new TSD users got Red Hat 6 machines by default, which could only run a very old RStudio.
+If your project is on an old version, ask USIT to move it to a newer one, for everyone on the project.
+Remember to ask for the same for new colleagues as they join.
+
+## Get RStudio into TSD
+
+Outside TSD, download the RStudio **tarball** (`.tar.gz`) for the Red Hat version your TSD machine runs, from [Posit's download page](https://docs.posit.co/ide/user/).
+Import it into your project through the [TSD Data Portal](https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html).
+
+Inside TSD, unpack it into a shared tools folder in the project area, so everyone on the project can reach it:
 
 ```{bash}
-# Make a folder for common tools for your project, with a subfolder for rstudio
-mkdir -p /cluster/projects/pXXX/tools/rstudio
-
-# Move the rstudio tar
-mv /tsd/pXXX/data/durable/file-import/pXXX-member-group/rstudio-1.3.1073-x86_64.tar.gz /cluster/projects/pXXX/tools/rstudio
-
-# Go to the folder
-cd /cluster/projects/pXXX/tools/rstudio
-
-# Extract the tar-ball
-tar xvzf rstudio-1.3.1073-x86_64.tar.gz
+#| label: unpack
+mkdir -p /tsd/pXX/data/durable/tools/rstudio
+mv /tsd/pXX/data/durable/file-import/pXX-member-group/rstudio-<version>-x86_64.tar.gz \
+  /tsd/pXX/data/durable/tools/rstudio
+cd /tsd/pXX/data/durable/tools/rstudio
+tar xvzf rstudio-<version>-x86_64.tar.gz
 ```
 
-There should now be a folder `/cluster/projects/pXXX/tools/rstudio/rstudio-1.3.1073`. 
+Replace `pXX` with your project number and `<version>` with the version you downloaded.
 
+## Point a link at the current version
 
-You could theoretically have several versions of RStudio installed on your TSD project simultaneously. 
-In order to help yourself and your users over time, we suggest having the newest version symlinked to `current`, so that when you install a new version, all you need as an administrator is to update the symlink after install, and all users will have their RStudio updated.
-
-```{bash}
-# Set the new Rstudio to be the current one with a symbolic link
-ln -s rstudio-1.3.1073 current
-```
-
-To confirm the symlink has been made correctly, have a look in the folder using the `-l` option. 
-The symlinked current version will point to which folder it is symlinked to, meaning if you peak inside the `current` folder, you are actually peaking into the `rstudio-1.3.1073` version.
+Several RStudio versions can sit side by side in this folder.
+Users should not need to know which one is current, so make a link called `current` that points at it:
 
 ```{bash}
-ls -l 
-```
-
-```{bash}
--rwxrwxrwx   1 p32-user  staff    4096 Jul 30 09:46 current -> rstudio-1.3.1073
--rwxrwxrwx   1 p32-user  staff    4096 Apr 22 09:14 rstudio-1.3.1073
-```
-
-When you install a new version of RStudio after this, you will first need to remove the symlink, before you can make a new one.
-
-```{bash}
-rm -r current
-ln -s rstudio-1.3.1100 current
-```
-
-```{bash}
+#| label: link
+ln -s rstudio-<version> current
 ls -l
-
--rwxrwxrwx   1 p32-user  staff    4096 Aug 19 12:04 current -> rstudio-1.3.1100
--rwxrwxrwx   1 p32-user  staff    4096 Apr 22 09:14 rstudio-1.3.1073
--rwxrwxrwx   1 p32-user  staff    4096 Aug 19 10:33 rstudio-1.3.1100
 ```
 
-## create alias to open rstudio.
-Now that RStudio exists on the system, your users need to be able to open the program from the terminal. 
-To do so, you need to make the RStudio executable file available to them. 
+```
+current -> rstudio-<version>
+rstudio-<version>
+```
 
-This means that users need to place one of the following line in their `.bash_profile` to make it available to them
+To upgrade everyone later, unpack the new version next to the old one, and move the link:
 
 ```{bash}
-# Make an alias
-alias rstudio=/cluster/projects/pXXX/tools/rstudio/current/bin/rstudio
-
-# OR add to the path of executables
-export PATH=/cluster/projects/pXXX/tools/rstudio/current/bin/:$PATH
+#| label: upgrade
+rm current
+ln -s rstudio-<new version> current
 ```
 
-Saving this in `$HOME/.bash_profile`, restarting a terminal, and now Rstudio should be available by terminal command `rstudio`. 
+## Let users start it
 
-If you still cannot make it work with these steps, report an [issue](https://github.com/capro-uio/tsdrtools/issues).
-If you know of additional needed steps for successful install, either do a direct PR for adding that information to this document, or , report an [issue](https://github.com/capro-uio/tsdrtools/issues).
-We'd love feedback to improve the instructions!
+Each user adds one of these lines to the `.bash_profile` file in their home directory:
 
+```{bash}
+#| label: alias
+# either an alias
+alias rstudio=/tsd/pXX/data/durable/tools/rstudio/current/bin/rstudio
+
+# or add it to the search path
+export PATH=/tsd/pXX/data/durable/tools/rstudio/current/bin:$PATH
+```
+
+After opening a new terminal, `rstudio` starts it.
+
+If this does not work for you, or you know what has changed since it was written, please [open an issue](https://github.com/capro-uio/tsdrtools/issues) or send a pull request.

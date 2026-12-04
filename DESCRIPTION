@@ -14,7 +14,7 @@ Description: Downloads R packages together with all of their recursive
     packages are installed in dependency order with a status report and the
     build logs of any failed installation.
 License: CC BY 4.0
-URL: https://github.com/capro-uio/tsdrtools
+URL: https://capro.dev/tsdrtools/, https://github.com/capro-uio/tsdrtools
 BugReports: https://github.com/capro-uio/tsdrtools/issues
 Depends: 
     R (>= 4.0.0)

@@ -5,7 +5,7 @@
     Output
       # Offline installation status
       # Installation succeeded for 2 packages: clipr, Matrix
-      # Installation *failed* for 1 packages: lme4
+      # Installation *failed* for 1 package: lme4
 
 # install_error() / constructs and subsets the class
 

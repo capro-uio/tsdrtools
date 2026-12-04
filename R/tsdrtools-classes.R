@@ -1,10 +1,39 @@
 # tsdrtools_install ----
-#' Constructor for tsdrtools_install
+#' Installation results
 #'
-#' @param success data.frame of class \code{tsdrtools_status}
-#' @param error_logs list of class \code{install_error}
+#' [install_bundle()] returns a `tsdrtools_install` object: a list holding
+#' the status of every package it tried to install (`success`, a
+#' `tsdrtools_status` data frame) and the build log of each package that
+#' failed (`error_logs`, an `install_error` list). Printing it gives a short
+#' summary; [error_logs()] prints the logs.
 #'
+#' You rarely need to build one yourself. The constructors are exported so
+#' results can be saved, reloaded and inspected later.
+#'
+#' @param success A data frame with columns `success`, `pkg` and `version`,
+#'   such as a `tsdrtools_status`.
+#' @param error_logs A named list of character vectors, one per failed
+#'   package.
+#' @param x An object.
+#'
+#' @return `tsdrtools_install()` and `as_tsdrtools_install()` return a
+#'   `tsdrtools_install` object. `is_tsdrtools_install()` returns `TRUE` or
+#'   `FALSE`.
+#' @family installation results
 #' @export
+#' @examples
+#' result <- tsdrtools_install(
+#'   tsdrtools_status(
+#'     success = c("success", "failed"),
+#'     pkg = c("glue", "xml2"),
+#'     version = c("1.8.0", "1.3.6")
+#'   ),
+#'   error_logs = list(xml2 = c("checking for libxml-2.0... no", "ERROR"))
+#' )
+#' result
+#'
+#' as.data.frame(result)
+#' is_tsdrtools_install(result)
 tsdrtools_install <- function(success, error_logs) {
   stopifnot(is.list(error_logs))
 
@@ -17,9 +46,7 @@ tsdrtools_install <- function(success, error_logs) {
   )
 }
 
-#' Create tsdrtools_install
-#' @param x list to make tsdrtools_install
-#'
+#' @rdname tsdrtools_install
 #' @export
 as_tsdrtools_install <- function(x) {
   if (
@@ -31,12 +58,11 @@ as_tsdrtools_install <- function(x) {
       as_install_error(x$error_logs)
     )
   } else {
-    stop("Cannot make object to tsdrtools_install")
+    cli::cli_abort("Cannot make object to tsdrtools_install.")
   }
 }
 
-#' Validate tsdrtools_install
-#' @param x an object
+#' @rdname tsdrtools_install
 #' @export
 is_tsdrtools_install <- function(x) inherits(x, "tsdrtools_install")
 
@@ -49,13 +75,15 @@ format.tsdrtools_install <- function(x, ...) {
   c(
     "# Offline installation status",
     sprintf(
-      "# Installation succeeded for %s packages: %s",
+      "# Installation succeeded for %s %s: %s",
       length(succs),
+      ngettext(length(succs), "package", "packages"),
       paste(succs, collapse = ", ")
     ),
     sprintf(
-      "# Installation *failed* for %s packages: %s",
+      "# Installation *failed* for %s %s: %s",
       length(fails),
+      ngettext(length(fails), "package", "packages"),
       paste(fails, collapse = ", ")
     )
   )
@@ -82,13 +110,29 @@ as.list.tsdrtools_install <- function(x, ...) {
 }
 
 # tsdrtools_status ----
-#' Constructor for tsdrtools_status
+#' Installation status table
 #'
-#' @param success character vector of "success" or "failed"
-#' @param pkg character vector of packages
-#' @param version character vector of versions
+#' A data frame with one row per package [install_bundle()] tried to
+#' install, found in the `success` element of a [tsdrtools_install] object.
 #'
+#' @param success Character vector of `"success"` or `"failed"`.
+#' @param pkg Character vector of package names.
+#' @param version Character vector of the package versions in the bundle.
+#' @param x An object. For `as_tsdrtools_status()`, a list or data frame
+#'   with `success`, `pkg` and `version` elements.
+#'
+#' @return `tsdrtools_status()` and `as_tsdrtools_status()` return a
+#'   `tsdrtools_status` data frame. `is_tsdrtools_status()` returns `TRUE` or
+#'   `FALSE`.
+#' @family installation results
 #' @export
+#' @examples
+#' status <- tsdrtools_status(
+#'   success = c("success", "failed"),
+#'   pkg = c("glue", "xml2"),
+#'   version = c("1.8.0", "1.3.6")
+#' )
+#' status[status$success == "failed", ]
 tsdrtools_status <- function(success, pkg, version) {
   structure(
     data.frame(
@@ -101,9 +145,7 @@ tsdrtools_status <- function(success, pkg, version) {
   )
 }
 
-#' Create tsdrtools_status
-#' @param x list to make tsdrtools_status
-#'
+#' @rdname tsdrtools_status
 #' @export
 as_tsdrtools_status <- function(x) {
   if (
@@ -112,28 +154,40 @@ as_tsdrtools_status <- function(x) {
   ) {
     tsdrtools_status(x$success, x$pkg, x$version)
   } else {
-    stop("Cannot make object to tsdrtools_status")
+    cli::cli_abort("Cannot make object to tsdrtools_status.")
   }
 }
 
-#' Validate tsdrtools_status
-#' @param x an object
+#' @rdname tsdrtools_status
 #' @export
 is_tsdrtools_status <- function(x) inherits(x, "tsdrtools_status")
 
-#' Validate tsdrtools_status
+#' @rdname tsdrtools_status
 #' @export
-#' @inheritParams is_tsdrtools_status
 # nolint start: object_name_linter. Public alias kept for compatibility.
 is.tsdrtools_status <- function(x) is_tsdrtools_status(x)
 # nolint end
 
 # install_error ----
-#' Constructor for install_error
+#' Installation error logs
 #'
-#' @param x named list of installation errors
+#' A named list with the build log of each package that failed to install,
+#' found in the `error_logs` element of a [tsdrtools_install] object. Use
+#' [error_logs()] to print them with headings.
 #'
+#' @param x For `install_error()` and `as_install_error()`, a named list of
+#'   character vectors, one per package. Otherwise any object.
+#'
+#' @return `install_error()` and `as_install_error()` return an
+#'   `install_error` object. `is_install_error()` returns `TRUE` or `FALSE`.
+#' @family installation results
 #' @export
+#' @examples
+#' logs <- install_error(
+#'   list(xml2 = c("checking for libxml-2.0... no", "ERROR"))
+#' )
+#' logs
+#' is_install_error(logs)
 install_error <- function(x) {
   if (length(x) > 0) {
     stopifnot(length(names(x)) > 0)
@@ -144,22 +198,18 @@ install_error <- function(x) {
   )
 }
 
-#' Create install_error
-#' @param x list to make install_error
-#'
+#' @rdname install_error
 #' @export
 as_install_error <- function(x) {
   install_error(x)
 }
 
-#' Validate install_error
-#' @param x an object
+#' @rdname install_error
 #' @export
 is_install_error <- function(x) inherits(x, "install_error")
 
-#' Validate install_error
+#' @rdname install_error
 #' @export
-#' @inheritParams is_install_error
 # nolint start: object_name_linter. Public alias kept for compatibility.
 is.install_error <- function(x) is_install_error(x)
 # nolint end
@@ -181,24 +231,35 @@ print.install_error <- function(x, ...) {
   install_error(NextMethod())
 }
 
-#' Extract error logs from a tsdrtools_install object
+#' Print the build logs of failed installs
 #'
-#' Prints the installation log of each package that failed to install.
+#' When a package fails to install, the reason is in its build log: a missing
+#' system library, a compiler that is not on the path, a dependency that is
+#' too old. `error_logs()` prints those logs under a heading per package, so
+#' you can read them or pass them on to whoever administers the offline
+#' machine.
 #'
-#' @param x object of class `tsdrtools_install`, as returned by
-#'   [install_bundle()]
-#' @param package NULL or character vector of package errors to extract.
-#'   If NULL extracts all.
+#' @param x A [tsdrtools_install] object, as returned by [install_bundle()].
+#' @param package Names of the packages whose logs to print. `NULL`, the
+#'   default, prints all of them.
 #'
-#' @return The selected logs as an `install_error` object, invisibly.
+#' @return The selected logs as an [install_error] object, invisibly.
+#' @family installation results
 #' @export
 #'
 #' @examples
-#' status <- tsdrtools_install(
-#'   tsdrtools_status("failed", "mypkg", "1.0.0"),
-#'   list(mypkg = c("* installing *source* package 'mypkg' ...", "ERROR"))
+#' result <- tsdrtools_install(
+#'   tsdrtools_status("failed", "xml2", "1.3.6"),
+#'   list(xml2 = c(
+#'     "checking for libxml-2.0... no",
+#'     "ERROR: configuration failed"
+#'   ))
 #' )
-#' error_logs(status)
+#' error_logs(result)
+#'
+#' # keep a copy to send to IT
+#' log_file <- tempfile(fileext = ".txt")
+#' writeLines(unlist(error_logs(result, "xml2")), log_file)
 error_logs <- function(x, package = NULL) {
   if (!is_tsdrtools_install(x)) {
     cli::cli_abort("{.arg x} must be a {.cls tsdrtools_install} object.")

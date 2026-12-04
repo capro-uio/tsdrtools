@@ -29,6 +29,15 @@ describe("tsdrtools_install()", {
     expect_snapshot(print(j))
   })
 
+  it("uses the singular for one package", {
+    j <- tsdrtools_install(
+      tsdrtools_status(c("success", "failed"), c("a", "b"), c("1", "1")),
+      list(b = "error")
+    )
+    expect_match(format(j)[2], "for 1 package: a")
+    expect_match(format(j)[3], "for 1 package: b")
+  })
+
   it("is created from a list", {
     j <- as_tsdrtools_install(list(
       success = example_status(),

@@ -31,7 +31,7 @@
 ## Bug fixes
 
 * Printing a `tsdrtools_install` object lists every succeeded and failed
-  package, not just the first of each.
+  package, not just the first of each, and uses the singular for one.
 * `get_dependency_tree()` reads the repository index once instead of once per
   dependency.
 
