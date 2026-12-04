@@ -17,8 +17,7 @@ knitr::opts_chunk$set(
 ```
 
 The tidyverse meta-package has become a well-used suite of packages for data handling and visualisation.
-However, the tidyverse has some system and package dependencies that makes it tricky to install on TSD. 
-Mainly because it depends on the [stringi](https://cran.r-project.org/web/packages/stringi/index.html) package, which needs internet access to install text information that cannot be stored within the main package itself. 
+However, the tidyverse has many package dependencies and some system dependencies that make it tricky to install on TSD. 
 
 ## Pre-installed bundles
 There are three modules on TSD where it have bundled popular packages for you within the R-package it self.
@@ -37,14 +36,14 @@ module load R/4.0.0-foss-2020a
 
 
 ## Prepare the tidyverse packages for install
-Firstly, prepare all the necessary packages and dependncies for install on TSD using the `tsd_package_prepate()` function.
+Firstly, prepare all the necessary packages and dependncies for install on TSD using the `bundle_packages()` function.
 
 ```{r setup}
 library(tsdrtools)
-tsd_package_prepare("tidyverse")
+bundle_packages("tidyverse", path = "tidyverse")
 ```
 
-All the tidyverse packages and their dependencies will now download into a file called `tidyverse.zip`. 
+All the tidyverse packages and their dependencies will now download into a file called `tidyverse.tar.gz`. 
 Import this file into your TSD project.
 
 ## Prepare your TSD environment for tidyverse
@@ -65,12 +64,12 @@ Needed OS libs:
 Once all the libs are installed by IT, and you load gcc before starting R, you are ready to get tidyverse installed.
 
 ```{r}
-tsd_package_prepare("path/to/tidyverse.zip")
+install_bundle("path/to/tidyverse.tar.gz")
 ```
 
 This should now hopefully install without errors. 
-If you still cannot install tidyverse with these steps, report an [issue](https://github.com/LCBC-UiO/tsdrtools/issues).
-If you know of additional needed steps for successful install, either do a direct PR for adding that information to this document, or , report an [issue](https://github.com/LCBC-UiO/tsdrtools/issues).
+If you still cannot install tidyverse with these steps, report an [issue](https://github.com/capro-uio/tsdrtools/issues).
+If you know of additional needed steps for successful install, either do a direct PR for adding that information to this document, or , report an [issue](https://github.com/capro-uio/tsdrtools/issues).
 We'd love feedback to improve the instructions!
 
 

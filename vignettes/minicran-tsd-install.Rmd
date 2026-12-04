@@ -24,7 +24,7 @@ To be able to connect to the downloaded repository within TSD and install packag
 install.packages("Y", repos = "https://cran.tsd.usit.no")
 ```
 
-USIT has placed the mini-CRAN repository at https://cran.tsd.usit.no within TSD, and therefore supplying `repos = "https://cran.tsd.usit.no"` to the install function will connect you there instead of failed attempts to CRAN. 
+USIT has placed the mini-CRAN repository at `https://cran.tsd.usit.no` within TSD, and therefore supplying `repos = "https://cran.tsd.usit.no"` to the install function will connect you there instead of failed attempts to CRAN. 
 
 Installing packages are not usually one-time things though. 
 Usually we have quite some packages we want to install, and try different packages to get our work done.
@@ -64,7 +64,7 @@ For more information about R packages installs, see [official USIT support pages
 If your install fails from within TSD even with these settings, there are usually one of two culprits:
 
 1. There are other system requirements not yet met (linux libs or c++ compilers missing)  
-2. The package requires internett to install, because it the package itself does not contain all the necessary information (like stringi)
+2. The package requires internett to install, or downloads extra files while installing
 
 ## Solving problem 1
 
@@ -113,7 +113,7 @@ save and restart your terminal.
 
 ## Solving problem 2
 The tsdrtools package is specifically made to handle problem no. 2.
-By using `tsd_package_prepare()` outside TSD, the function will download your wanted package pluss all its dependencies into a zip-folder. 
-This folder can be transferred into TSD, and installed using the function `tsd_package_install()`, on the zip-folder imported.
+By using `bundle_packages()` outside TSD, the function will download your wanted package plus all its dependencies into a `.tar.gz` bundle. 
+This bundle can be transferred into TSD, and installed using the function `install_bundle()`.
 
 This should install your package into your main library path. 

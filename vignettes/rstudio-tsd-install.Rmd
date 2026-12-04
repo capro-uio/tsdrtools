@@ -26,7 +26,7 @@ Contact USIT and request that all users on your project be moved to RHEL7 (you c
 Remember that new users will still be allocated a RHEL6 VM, so when you get new coworkers, make sure they are given the correct VM from the start, or else RStudio will not work for them.
 
 ## Get the latest RStudio
-Go to [Rstudio's webpages](https://rstudio.com/products/rstudio/download/#download)  and download the latest **tarball** version availale for Fedora 19/Red Hat 7. 
+Go to [Rstudio's webpages](https://docs.posit.co/ide/user/)  and download the latest **tarball** version availale for Fedora 19/Red Hat 7. 
 Import this file into TSD for install. 
 
 
@@ -98,7 +98,7 @@ export PATH=/cluster/projects/pXXX/tools/rstudio/current/bin/:$PATH
 
 Saving this in `$HOME/.bash_profile`, restarting a terminal, and now Rstudio should be available by terminal command `rstudio`. 
 
-If you still cannot make it work with these steps, report an [issue](https://github.com/LCBC-UiO/tsdrtools/issues).
-If you know of additional needed steps for successful install, either do a direct PR for adding that information to this document, or , report an [issue](https://github.com/LCBC-UiO/tsdrtools/issues).
+If you still cannot make it work with these steps, report an [issue](https://github.com/capro-uio/tsdrtools/issues).
+If you know of additional needed steps for successful install, either do a direct PR for adding that information to this document, or , report an [issue](https://github.com/capro-uio/tsdrtools/issues).
 We'd love feedback to improve the instructions!
 
