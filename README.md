@@ -5,14 +5,14 @@
 
 <!-- badges: start -->
 
-[![R build
-status](https://github.com/capro-uio/tsdrtools/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/capro-uio/tsdrtools/actions)
+[![R-CMD-check](https://github.com/capro-uio/tsdrtools/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/capro-uio/tsdrtools/actions/workflows/R-CMD-check.yaml)
+[![airgap](https://github.com/capro-uio/tsdrtools/actions/workflows/airgap.yaml/badge.svg)](https://github.com/capro-uio/tsdrtools/actions/workflows/airgap.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/capro-uio/tsdrtools/branch/master/graph/badge.svg)](https://app.codecov.io/gh/capro-uio/tsdrtools?branch=master)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![CRAN
-status](https://www.r-pkg.org/badges/version/tsdrtools)](https://CRAN.R-project.org/package=tsdrtools)
+status](https://img.shields.io/cran/v/tsdrtools)](https://CRAN.R-project.org/package=tsdrtools)
 <!-- badges: end -->
 
 tsdrtools installs R packages on computers that cannot reach the
@@ -79,6 +79,26 @@ R-universe, or your organisation’s own mirror.
 - `vignette("troubleshooting")` covers installs that fail.\
 - `vignette("tsd")` covers what is specific to TSD, and
   `vignette("slurm-setup")` covers using packages in TSD’s cluster jobs.
+
+## TSD resources
+
+tsdrtools is not made or supported by TSD, but USIT’s own documentation
+is the place to start for anything about TSD itself:
+
+- [Services for Sensitive Data
+  (TSD)](https://www.uio.no/english/services/it/research/sensitive-data/),
+  the service’s home page.\
+- [Installing and using R in
+  TSD](https://www.uio.no/english/services/it/research/sensitive-data/help/software/r/using-R.html),
+  including the CRAN and Bioconductor mirrors inside TSD.\
+- [Importing data to
+  TSD](https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html),
+  which is how a bundle gets in.\
+- [UiO HPC documentation](https://docs.hpc.uio.no/), for running R on
+  the Colossus cluster.\
+- [TSD help
+  pages](https://www.uio.no/english/services/it/research/sensitive-data/help/),
+  for everything else.
 
 ## Getting help
 
