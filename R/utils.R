@@ -125,8 +125,9 @@ index_type <- function(type) {
   if (type == "source") {
     return("source")
   }
-  if (platform_pkg_type() == "source") {
+  pkg_type <- platform_pkg_type()
+  if (pkg_type == "source") {
     cli::cli_abort("Binary packages are not available on this platform.")
   }
-  if (.Platform$OS.type == "windows") "win.binary" else "mac.binary"
+  if (startsWith(pkg_type, "win")) "win.binary" else "mac.binary"
 }

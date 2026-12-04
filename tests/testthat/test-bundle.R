@@ -104,20 +104,28 @@ describe("bundle_packages()", {
     )
   })
 
-  it("indexes binary bundles for the platform", {
+  it("indexes source bundles as source", {
+    expect_equal(index_type("source"), "source")
+  })
+
+  it("indexes binary bundles for Windows", {
+    local_mocked_bindings(platform_pkg_type = function() "win.binary")
+    expect_equal(index_type("binary"), "win.binary")
+  })
+
+  it("indexes binary bundles for macOS", {
     local_mocked_bindings(platform_pkg_type = function() {
       "mac.binary.big-sur-arm64"
     })
-    expected <- if (.Platform$OS.type == "windows") {
-      "win.binary"
-    } else {
-      "mac.binary"
-    }
-    expect_equal(index_type("binary"), expected)
+    expect_equal(index_type("binary"), "mac.binary")
   })
 
-  it("reads the platform package type", {
-    expect_equal(platform_pkg_type(), .Platform$pkgType)
+  it("indexes binary bundles for the running platform", {
+    if (.Platform$pkgType == "source") {
+      expect_error(index_type("binary"), "not available on this platform")
+    } else {
+      expect_match(.Platform$pkgType, paste0("^", index_type("binary")))
+    }
   })
 
   it("errors on binary bundles where binaries do not exist", {
