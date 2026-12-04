@@ -2,9 +2,11 @@ Package: tsdrtools
 Type: Package
 Title: Install R Packages on Offline and Air-Gapped Computers
 Version: 0.2.0
-Authors@R: 
+Authors@R: c(
     person("Athanasia M.", "Mowinckel", , "a.m.mowinckel@psykologi.uio.no", role = c("aut", "cre"),
-           comment = c(ORCID = "0000-0002-5756-0223"))
+           comment = c(ORCID = "0000-0002-5756-0223")),
+    person("CAPRO, University of Oslo", role = "cph")
+  )
 Description: Downloads R packages together with all of their recursive
     dependencies into a portable, 'CRAN'-like repository archive. The archive
     can be moved to a computer without internet access, such as the
