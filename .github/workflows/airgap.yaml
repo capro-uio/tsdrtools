@@ -84,7 +84,7 @@ jobs:
         run: |
           New-Item -ItemType Directory import, offline-lib | Out-Null
           Move-Item bundle.tar.gz import/
-          icacls import /deny "${env:USERNAME}:(OI)(CI)(W,D,DC)" | Out-Null
+          icacls import /deny "${env:USERNAME}:(OI)(CI)(WD,AD,WEA,WA,D,DC)" | Out-Null
 
       - name: Remove Rtools and block R from the network
         shell: pwsh
