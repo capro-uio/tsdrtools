@@ -100,7 +100,8 @@ jobs:
       - name: Install offline
         shell: pwsh
         run: |
-          $env:PATH = ($env:PATH -split ";" | Where-Object { $_ -notmatch "rtools" }) -join ";"
+          $rbin = Split-Path (Get-Command Rscript).Source
+          $env:PATH = "$rbin;C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0"
           $env:R_LIBS_USER = "$PWD\offline-lib"
           $env:R_LIBS_SITE = "$PWD\offline-lib"
           $env:BUNDLE_TYPE = "binary"
