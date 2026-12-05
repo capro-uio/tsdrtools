@@ -1,0 +1,48 @@
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+name: goodpractice
+
+permissions: read-all
+
+jobs:
+  goodpractice:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-tinytex@v2
+
+      - name: Install LaTeX fonts for the PDF manual
+        run: tlmgr install inconsolata
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::goodpractice, local::.
+          needs: check
+
+      - name: Run goodpractice
+        run: |
+          # complexity_unused_internal flags the registered S3 method `[.install_error`;
+          # urlchecker_ok needs the network and is covered by R CMD check --as-cran
+          # before each CRAN submission
+          skipped <- c("complexity_unused_internal", "urlchecker_ok")
+          checks <- setdiff(goodpractice::default_checks(), skipped)
+          result <- goodpractice::gp(checks = checks)
+          print(result)
+          failed <- goodpractice::failed_checks(result)
+          if (length(failed) > 0) {
+            stop("goodpractice checks failed: ", toString(failed))
+          }
+        shell: Rscript {0}

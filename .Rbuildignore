@@ -3,12 +3,13 @@
 ^LICENSE\.md$
 ^README\.Rmd$
 ^\.github$
-^\.travis\.yml$
-^appveyor\.yml$
 ^CODE_OF_CONDUCT\.md$
 ^codecov\.yml$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
-^source$
 ^man-roxygen$
+^\.claude$
+^README\.html$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

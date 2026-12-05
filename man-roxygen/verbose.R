@@ -1,1 +1,2 @@
-#' @param verbose logical. If function should be talkative.
+#' @param verbose Print progress and notices? Set to `FALSE` for silent use
+#'   in scripts.

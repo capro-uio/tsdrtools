@@ -2,24 +2,44 @@
 % Please edit documentation in R/tsdrtools-classes.R
 \name{error_logs}
 \alias{error_logs}
-\title{Extract error logs from tsdrstools_install-object}
+\title{Print the build logs of failed installs}
 \usage{
 error_logs(x, package = NULL)
 }
 \arguments{
-\item{x}{object of class tsdrstools_install}
+\item{x}{A \link{tsdrtools_install} object, as returned by \code{\link[=install_bundle]{install_bundle()}}.}
 
-\item{package}{NULL or character vector of package errors to extract. If NULL extracts all.}
+\item{package}{Names of the packages whose logs to print. \code{NULL}, the
+default, prints all of them.}
 }
 \value{
-list of errors
+The selected logs as an \link{install_error} object, invisibly.
 }
 \description{
-Extract error logs from tsdrstools_install-object
+When a package fails to install, the reason is in its build log: a missing
+system library, a compiler that is not on the path, a dependency that is
+too old. \code{error_logs()} prints those logs under a heading per package, so
+you can read them or pass them on to whoever administers the offline
+machine.
 }
 \examples{
-\dontrun{
-status <- tsd_package_install("devtools.zip")
-error_logs(status)
+result <- tsdrtools_install(
+  tsdrtools_status("failed", "xml2", "1.3.6"),
+  list(xml2 = c(
+    "checking for libxml-2.0... no",
+    "ERROR: configuration failed"
+  ))
+)
+error_logs(result)
+
+# keep a copy to send to IT
+log_file <- tempfile(fileext = ".txt")
+writeLines(unlist(error_logs(result, "xml2")), log_file)
 }
+\seealso{
+Other installation results:
+\code{\link[=install_error]{install_error()}},
+\code{\link[=tsdrtools_install]{tsdrtools_install()}},
+\code{\link[=tsdrtools_status]{tsdrtools_status()}}
 }
+\concept{installation results}
