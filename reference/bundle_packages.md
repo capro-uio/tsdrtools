@@ -111,11 +111,11 @@ bundle <- bundle_packages(
   path = tempfile("glue-bundle-"),
   repos = "https://cloud.r-project.org"
 )
-#> Downloading 3 packages to /tmp/Rtmpf4nBRX/glue-bundle-1b7233f07425.
-#> ✔ Bundle created at /tmp/Rtmpf4nBRX/glue-bundle-1b7233f07425.tar.gz.
+#> Downloading 3 packages to /tmp/Rtmpf2YMl7/glue-bundle-1c6a3ffea4c8.
+#> ✔ Bundle created at /tmp/Rtmpf2YMl7/glue-bundle-1c6a3ffea4c8.tar.gz.
 #> ℹ Move it to the offline machine and run `install_bundle()`.
 bundle
-#> [1] "/tmp/Rtmpf4nBRX/glue-bundle-1b7233f07425.tar.gz"
+#> [1] "/tmp/Rtmpf2YMl7/glue-bundle-1c6a3ffea4c8.tar.gz"
 
 # several packages, from CRAN and Bioconductor
 bundle_packages(
