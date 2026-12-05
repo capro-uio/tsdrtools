@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/capro-uio/tsdrtools/blob/master/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/capro-uio/tsdrtools/blob/main/DESCRIPTION)
 
 Mowinckel A (2026). *tsdrtools: Install R Packages on Offline and
 Air-Gapped Computers*. R package version 0.2.0,
