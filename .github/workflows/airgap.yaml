@@ -1,4 +1,5 @@
-# Bundles real CRAN packages online, then installs them with networking disabled.
+# Bundles real CRAN packages online, then installs them with networking disabled
+# from a read-only import folder, the way TSD and similar environments receive files.
 on:
   push:
     branches: [main, master]
@@ -38,41 +39,70 @@ jobs:
           )
         shell: Rscript {0}
 
+      - name: Move the bundle into a read-only import folder
+        run: |
+          mkdir import offline-lib
+          mv bundle.tar.gz import/
+          chmod -R a-w import
+
       - name: Install offline
         run: |
-          mkdir offline-lib
-          cat > offline-install.R <<'RSCRIPT'
-          offline <- tryCatch(
-            {
-              download.file("https://cloud.r-project.org", tempfile(), quiet = TRUE)
-              FALSE
-            },
-            error = function(e) TRUE,
-            warning = function(w) TRUE
-          )
-          stopifnot("network is still reachable" = offline)
-
-          lib <- normalizePath("offline-lib")
-          .libPaths(lib)
-          untar("bundle.tar.gz", exdir = "unpacked")
-          install.packages(
-            c("cli", "rlang"),
-            lib = lib,
-            repos = paste0("file://", normalizePath("unpacked/bundle")),
-            type = "source"
-          )
-          install.packages(".", lib = lib, repos = NULL, type = "source")
-
-          status <- tsdrtools::install_bundle("bundle.tar.gz", lib = lib)
-          print(status)
-          tsdrtools::error_logs(status)
-          stopifnot(
-            c("xml2", "stringi") %in% status$success$pkg,
-            all(status$success$success == "success")
-          )
-          library(stringi, lib.loc = lib)
-          library(xml2, lib.loc = lib)
-          RSCRIPT
           sudo unshare --net -- sudo -u "$USER" \
             env PATH="$PATH" HOME="$HOME" R_LIBS_USER="$PWD/offline-lib" R_LIBS_SITE="$PWD/offline-lib" \
-            Rscript --vanilla offline-install.R
+            Rscript --vanilla .github/airgap/offline-install.R
+
+  airgap-windows:
+    name: airgap (Windows Server, no Rtools)
+    runs-on: windows-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: local::.
+
+      - name: Bundle binary packages from CRAN
+        run: |
+          tsdrtools::bundle_packages(
+            c("xml2", "stringi"),
+            path = "bundle",
+            type = "binary",
+            repos = "https://cloud.r-project.org"
+          )
+        shell: Rscript {0}
+
+      - name: Move the bundle into a read-only import folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory import, offline-lib | Out-Null
+          Move-Item bundle.tar.gz import/
+          icacls import /deny "${env:USERNAME}:(OI)(CI)(W,D,DC)" | Out-Null
+
+      - name: Remove Rtools and block R from the network
+        shell: pwsh
+        run: |
+          Get-ChildItem C:\ -Directory -Filter "rtools*" |
+            ForEach-Object { Rename-Item $_.FullName "$($_.Name)-hidden" }
+          $rhome = Rscript -e "cat(R.home())"
+          Get-ChildItem $rhome -Recurse -Filter *.exe | ForEach-Object {
+            New-NetFirewallRule -DisplayName "airgap $($_.Name)" -Direction Outbound `
+              -Program $_.FullName -Action Block | Out-Null
+          }
+
+      - name: Install offline
+        shell: pwsh
+        run: |
+          $env:PATH = ($env:PATH -split ";" | Where-Object { $_ -notmatch "rtools" }) -join ";"
+          $env:R_LIBS_USER = "$PWD\offline-lib"
+          $env:R_LIBS_SITE = "$PWD\offline-lib"
+          $env:BUNDLE_TYPE = "binary"
+          Rscript --vanilla .github/airgap/offline-install.R
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
