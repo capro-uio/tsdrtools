@@ -84,12 +84,17 @@ jobs:
         run: |
           New-Item -ItemType Directory import, offline-lib | Out-Null
           Move-Item bundle.tar.gz import/
-          icacls import /deny "${env:USERNAME}:(OI)(CI)(WD,AD,WEA,WA,D,DC)" | Out-Null
-          icacls import
-          icacls import\bundle.tar.gz
-          whoami
-          $s = [IO.File]::OpenRead("$PWD\import\bundle.tar.gz"); "read ok: $($s.Length) bytes"; $s.Close()
-          try { New-Item import\probe.txt -ErrorAction Stop | Out-Null; "WRITE ALLOWED" } catch { "write denied" }
+          # icacls folds write rights into generic W, whose SYNCHRONIZE bit blocks
+          # reads too; .NET leaves SYNCHRONIZE out of deny rules
+          $acl = Get-Acl import
+          $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+            $env:USERNAME, "Write, Delete, DeleteSubdirectoriesAndFiles",
+            "ContainerInherit, ObjectInherit", "None", "Deny"))
+          Set-Acl import $acl
+          $s = [IO.File]::OpenRead("$PWD\import\bundle.tar.gz"); $s.Close()
+          $writable = $true
+          try { New-Item import\probe.txt -ErrorAction Stop | Out-Null } catch { $writable = $false }
+          if ($writable) { throw "import folder is still writable" }
 
       - name: Remove Rtools and block R from the network
         shell: pwsh
