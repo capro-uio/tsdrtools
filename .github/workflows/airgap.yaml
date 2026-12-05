@@ -2,7 +2,7 @@
 # from a read-only import folder, the way TSD and similar environments receive files.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
 
 name: airgap
