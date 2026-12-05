@@ -2,17 +2,50 @@
 % Please edit documentation in R/tsdrtools-classes.R
 \name{tsdrtools_status}
 \alias{tsdrtools_status}
-\title{Constructor for tsdrtools_status}
+\alias{as_tsdrtools_status}
+\alias{is_tsdrtools_status}
+\alias{is.tsdrtools_status}
+\title{Installation status table}
 \usage{
 tsdrtools_status(success, pkg, version)
+
+as_tsdrtools_status(x)
+
+is_tsdrtools_status(x)
+
+is.tsdrtools_status(x)
 }
 \arguments{
-\item{success}{character vector of "success" or "failed"}
+\item{success}{Character vector of \code{"success"} or \code{"failed"}.}
 
-\item{pkg}{character vector of packages}
+\item{pkg}{Character vector of package names.}
 
-\item{version}{character vector of versions}
+\item{version}{Character vector of the package versions in the bundle.}
+
+\item{x}{An object. For \code{as_tsdrtools_status()}, a list or data frame
+with \code{success}, \code{pkg} and \code{version} elements.}
+}
+\value{
+\code{tsdrtools_status()} and \code{as_tsdrtools_status()} return a
+\code{tsdrtools_status} data frame. \code{is_tsdrtools_status()} returns \code{TRUE} or
+\code{FALSE}.
 }
 \description{
-Constructor for tsdrtools_status
+A data frame with one row per package \code{\link[=install_bundle]{install_bundle()}} tried to
+install, found in the \code{success} element of a \link{tsdrtools_install} object.
 }
+\examples{
+status <- tsdrtools_status(
+  success = c("success", "failed"),
+  pkg = c("glue", "xml2"),
+  version = c("1.8.0", "1.3.6")
+)
+status[status$success == "failed", ]
+}
+\seealso{
+Other installation results:
+\code{\link[=error_logs]{error_logs()}},
+\code{\link[=install_error]{install_error()}},
+\code{\link[=tsdrtools_install]{tsdrtools_install()}}
+}
+\concept{installation results}

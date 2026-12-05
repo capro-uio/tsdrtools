@@ -1,25 +1,36 @@
 Package: tsdrtools
 Type: Package
-Title: Convenience package for installing R-packages on UiO TSD
-Version: 0.1.03
-Authors@R: c(person("Athanasia Mo", "Mowinckel", 
-                    email = "a.m.mowinckel@psykologi.uio.no", 
-                    role = c("aut", "cre"),
-                    comment = c(ORCID = "0000-0002-5756-0223")))
-Description: Some packages are hard to install on the secure closed server of the University of Oslo, TSD
-    This package has some functions to help users more easily install packages to TSD that cannot be installed using
-    the mini-CRAN service within TSD.
+Title: Install R Packages on Offline and Air-Gapped Computers
+Version: 0.2.0
+Authors@R: c(
+    person("Athanasia M.", "Mowinckel", , "a.m.mowinckel@psykologi.uio.no", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-5756-0223")),
+    person("CAPRO, University of Oslo", role = "cph")
+  )
+Description: Downloads R packages together with all of their recursive
+    dependencies into a portable, 'CRAN'-like repository archive. The archive
+    can be moved to a computer without internet access, such as the
+    University of Oslo's Services for Sensitive Data ('TSD'), where the
+    packages are installed in dependency order with a status report and the
+    build logs of any failed installation.
 License: CC BY 4.0
-Encoding: UTF-8
-RoxygenNote: 7.2.0
-Suggests: 
-    testthat,
-    covr,
-    knitr,
-    rmarkdown
+URL: https://capro.dev/tsdrtools/, https://github.com/capro-uio/tsdrtools
+BugReports: https://github.com/capro-uio/tsdrtools/issues
+Depends: 
+    R (>= 4.0.0)
 Imports: 
+    cli,
+    rlang,
     tools,
     utils
-URL: https://github.com/LCBC-UiO/tsdrtools
-BugReports: https://github.com/LCBC-UiO/tsdrtools/issues
+Suggests: 
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
 VignetteBuilder: knitr
+Config/Needs/website: capro-uio/capro.pkgdown
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

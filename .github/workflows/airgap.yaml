@@ -1,0 +1,119 @@
+# Bundles real CRAN packages online, then installs them with networking disabled
+# from a read-only import folder, the way TSD and similar environments receive files.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+name: airgap
+
+permissions: read-all
+
+jobs:
+  airgap:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: local::.
+
+      - name: Install system libraries the bundled packages declare
+        run: sudo apt-get update && sudo apt-get install -y libxml2-dev
+
+      - name: Bundle source packages from CRAN
+        run: |
+          tsdrtools::bundle_packages(
+            c("xml2", "stringi"),
+            path = "bundle",
+            repos = "https://cloud.r-project.org"
+          )
+        shell: Rscript {0}
+
+      - name: Move the bundle into a read-only import folder
+        run: |
+          mkdir import offline-lib
+          mv bundle.tar.gz import/
+          chmod -R a-w import
+
+      - name: Install offline
+        run: |
+          sudo unshare --net -- sudo -u "$USER" \
+            env PATH="$PATH" HOME="$HOME" R_LIBS_USER="$PWD/offline-lib" R_LIBS_SITE="$PWD/offline-lib" \
+            Rscript --vanilla .github/airgap/offline-install.R
+
+  airgap-windows:
+    name: airgap (Windows Server, no Rtools)
+    runs-on: windows-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: local::.
+
+      - name: Bundle binary packages from CRAN
+        run: |
+          tsdrtools::bundle_packages(
+            c("xml2", "stringi"),
+            path = "bundle",
+            type = "binary",
+            repos = "https://cloud.r-project.org"
+          )
+        shell: Rscript {0}
+
+      - name: Move the bundle into a read-only import folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory import, offline-lib | Out-Null
+          Move-Item bundle.tar.gz import/
+          # icacls folds write rights into generic W, whose SYNCHRONIZE bit blocks
+          # reads too; .NET leaves SYNCHRONIZE out of deny rules
+          $acl = Get-Acl import
+          $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+            $env:USERNAME, "Write, Delete, DeleteSubdirectoriesAndFiles",
+            "ContainerInherit, ObjectInherit", "None", "Deny"))
+          Set-Acl import $acl
+          $s = [IO.File]::OpenRead("$PWD\import\bundle.tar.gz"); $s.Close()
+          $writable = $true
+          try { New-Item import\probe.txt -ErrorAction Stop | Out-Null } catch { $writable = $false }
+          if ($writable) { throw "import folder is still writable" }
+
+      - name: Remove Rtools and block R from the network
+        shell: pwsh
+        run: |
+          Get-ChildItem C:\ -Directory -Filter "rtools*" |
+            ForEach-Object { Rename-Item $_.FullName "$($_.Name)-hidden" }
+          $rhome = Rscript -e "cat(R.home())"
+          Get-ChildItem $rhome -Recurse -Filter *.exe | ForEach-Object {
+            New-NetFirewallRule -DisplayName "airgap $($_.Name)" -Direction Outbound `
+              -Program $_.FullName -Action Block | Out-Null
+          }
+
+      - name: Install offline
+        shell: pwsh
+        run: |
+          $rbin = Split-Path (Get-Command Rscript).Source
+          $env:PATH = "$rbin;C:\Windows\System32;C:\Windows;C:\Windows\System32\WindowsPowerShell\v1.0"
+          $env:R_LIBS_USER = "$PWD\offline-lib"
+          $env:R_LIBS_SITE = "$PWD\offline-lib"
+          $env:BUNDLE_TYPE = "binary"
+          Rscript --vanilla .github/airgap/offline-install.R
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
