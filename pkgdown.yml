@@ -1,11 +1,13 @@
-pandoc: '2.2'
-pkgdown: 1.5.1
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  minicran-tsd-install: minicran-tsd-install.html
   rstudio-tsd-install: rstudio-tsd-install.html
   slurm-setup: slurm-setup.html
-  tidyverse-tsd-install: tidyverse-tsd-install.html
+  troubleshooting: troubleshooting.html
+  tsd: tsd.html
   tsdrtools: tsdrtools.html
-last_built: 2020-08-31T18:27Z
-
+last_built: 2026-12-05T15:19Z
+urls:
+  reference: https://capro.dev/tsdrtools/reference
+  article: https://capro.dev/tsdrtools/articles
