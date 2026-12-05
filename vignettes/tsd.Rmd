@@ -72,7 +72,7 @@ Point `repos` at the unpacked bundle with a full path:
 
 ```{r}
 #| label: bootstrap
-untar("tidyverse.tar.gz")
+untar("tidyverse.tar.gz", tar = "internal")
 install.packages(
   "tsdrtools",
   repos = "file:///tsd/pXX/data/durable/r-bundles/tidyverse",

@@ -276,6 +276,25 @@ describe("install_bundle()", {
     expect_setequal(list.files(lib), c("fakeroot", "fakeleaf"))
   })
 
+  it("unpacks the archive without the system tar program", {
+    repo <- local_fake_repo()
+    archive <- bundle_packages(
+      "fakeleaf",
+      file.path(withr::local_tempdir(), "bundle"),
+      repos = repo,
+      verbose = FALSE
+    )
+    withr::local_envvar(TAR = "no-such-tar-program")
+
+    status <- install_bundle(
+      archive,
+      lib = withr::local_tempdir(),
+      verbose = FALSE
+    )
+
+    expect_identical(status$success$success, "success")
+  })
+
   it("installs from an unpacked bundle directory", {
     repo <- local_fake_repo()
     path <- bundle_packages(

@@ -92,7 +92,7 @@ So the first time, unpack the bundle and install tsdrtools from it with base R:
 ```{r}
 #| label: bootstrap
 #| eval: false
-untar("analysis-bundle.tar.gz")
+untar("analysis-bundle.tar.gz", tar = "internal")
 install.packages(
   "tsdrtools",
   repos = "file:///full/path/to/analysis-bundle",
@@ -100,6 +100,7 @@ install.packages(
 )
 ```
 
+`tar = "internal"` uses R's own unpacker, so it works even where the system `tar` program is missing or cannot read the import folder.
 The `file://` address must be a full path.
 `type = "source"` matters on Windows and macOS, where R otherwise looks for binary packages that are not in the bundle.
 For a binary bundle, use `type = "binary"` instead.

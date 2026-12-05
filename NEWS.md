@@ -34,6 +34,11 @@
   package, not just the first of each, and uses the singular for one.
 * `get_dependency_tree()` reads the repository index once instead of once per
   dependency.
+* Installing no longer writes log files next to the bundle, which failed with
+  "Permission denied" in read-only import folders such as TSD's (#3).
+* Bundles are packed and unpacked with R's internal tar, so no zip or tar
+  program is needed on either computer (#3).
+* The stringi ICU data workaround is gone; stringi ships its ICU data (#7).
 
 # tsdrtools 0.1.02
 * New checks if install is complete by capture.output

@@ -41,7 +41,7 @@ install.packages("tsdrtools")
 Every bundle carries tsdrtools' only dependencies, cli and rlang, and tsdrtools itself once it is on CRAN, so on the offline computer you install it from the first bundle you bring across, using base R:
 
 ```r
-untar("analysis-bundle.tar.gz")
+untar("analysis-bundle.tar.gz", tar = "internal")
 install.packages(
   "tsdrtools",
   repos = "file:///full/path/to/analysis-bundle",

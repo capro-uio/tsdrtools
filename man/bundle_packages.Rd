@@ -61,7 +61,7 @@ The bundle always includes cli and rlang, and tsdrtools itself when
 \code{repos} provides it. That means the first step on the offline computer
 needs only base R:
 
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{untar("mybundle.tar.gz")
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{untar("mybundle.tar.gz", tar = "internal")
 install.packages(
   "tsdrtools",
   repos = "file:///full/path/to/mybundle",

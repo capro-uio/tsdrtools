@@ -17,7 +17,7 @@
 #' needs only base R:
 #'
 #' ```r
-#' untar("mybundle.tar.gz")
+#' untar("mybundle.tar.gz", tar = "internal")
 #' install.packages(
 #'   "tsdrtools",
 #'   repos = "file:///full/path/to/mybundle",
@@ -324,7 +324,7 @@ locate_bundle <- function(path) {
     cli::cli_abort("{.path {path}} does not exist.")
   }
   exdir <- tempfile("tsdrtools-bundle-")
-  utils::untar(path, exdir = exdir)
+  utils::untar(path, exdir = exdir, tar = "internal")
   contents <- list.dirs(exdir, recursive = FALSE)
   if (length(contents) != 1) {
     cli::cli_abort(

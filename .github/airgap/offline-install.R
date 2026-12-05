@@ -24,7 +24,7 @@ lib <- normalizePath("offline-lib", winslash = "/")
 .libPaths(lib)
 
 unpacked <- file.path(tempdir(), "unpacked")
-untar(bundle, exdir = unpacked)
+untar(bundle, exdir = unpacked, tar = "internal")
 repo_dir <- normalizePath(file.path(unpacked, "bundle"), winslash = "/")
 repo <- paste0("file://", if (!startsWith(repo_dir, "/")) "/", repo_dir)
 install.packages(c("cli", "rlang"), lib = lib, repos = repo, type = type)
