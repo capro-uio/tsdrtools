@@ -88,18 +88,36 @@ installed dplyr with R 4.4 on your login machine, and the job loads an R
 nothing.</p>
 <p>The fix is to be deliberate about two things: which R your jobs use,
 and where their packages live. This guide is written for Colossus, TSD’s
-compute cluster, but the approach works on most SLURM systems. The <a href="https://docs.hpc.uio.no/getting_started/R.html" class="external-link">UiO HPC
-documentation</a> covers running R jobs on Colossus in general.</p>
+compute cluster, but the approach works on most SLURM systems. The UiO
+HPC documentation covers <a href="https://docs.hpc.uio.no/getting_started/R.html" class="external-link">running R jobs</a>
+and <a href="https://docs.hpc.uio.no/software/userinstallsw/R.html" class="external-link">installing
+R libraries</a> on Colossus in general.</p>
+<div class="section level2">
+<h2 id="where-you-work">Where you work<a class="anchor" aria-label="anchor" href="#where-you-work"></a>
+</h2>
+<p>Colossus has no shared login machine. Your project has its own submit
+machine, a Linux virtual machine you reach from TSD, where you install
+packages and submit jobs. The jobs themselves run on the compute
+nodes.</p>
+<p>The two are not identical: the submit machine runs RHEL 9 and the
+compute nodes run Rocky Linux 9. They are close enough that packages you
+install on the submit machine work in your jobs, as long as both use the
+same R module. The <a href="https://docs.hpc.uio.no/jobs/submitting.html" class="external-link">UiO HPC
+documentation on submitting jobs</a> lists the differences.</p>
+</div>
 <div class="section level2">
 <h2 id="pick-one-r-and-stick-with-it">Pick one R and stick with it<a class="anchor" aria-label="anchor" href="#pick-one-r-and-stick-with-it"></a>
 </h2>
 <p>On Colossus, R comes as environment modules. List them in a
 terminal:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="ex">module</span> avail R</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="ex">module</span> spider R</span></code></pre></div>
 <p>Pick one, and use it both to install packages and in your job
-scripts. The modules include the compilers and build tools that packages
-need, which also makes them the easiest way to install packages from
-source.</p>
+scripts. There are no default versions, so always give the full module
+name, such as <code>R/4.2.1-foss-2022a</code>. The modules include the
+compilers and build tools that packages need, which also makes them the
+easiest way to install packages from source. For Bioconductor,
+<code>module spider bioconductor</code> lists modules with many
+Bioconductor packages already installed.</p>
 <p>Packages built with one R version are not guaranteed to work with
 another. When you move to a newer R module, reinstall your packages for
 it.</p>
@@ -114,6 +132,14 @@ nobody installs the tidyverse five times.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /tsd/pXX/data/durable/tools/r-libs/R-4.4</span></code></pre></div>
 <p>Replace <code>pXX</code> with your project number. Naming the folder
 after the R version makes it obvious which module it belongs to.</p>
+<p>Keep it under <code>data/durable</code>, which is backed up. The
+older <code>/tsd/pXX/cluster</code> area is deprecated, and if you have
+a library there from earlier years, it still works through a link, but
+new libraries belong in <code>durable</code>. <code>/tsd/pXX/...</code>
+and <code>/ess/pXX/...</code> are the same folders, so do not be
+surprised if <code><a href="https://rdrr.io/r/base/libPaths.html" class="external-link">.libPaths()</a></code> shows the <code>/ess</code> form;
+the <a href="https://docs.hpc.uio.no/storage/storage_areas.html" class="external-link">storage
+documentation</a> lists all the aliases.</p>
 <p>If someone needs different package versions for one analysis, give
 them a library of their own next to it, so they do not change the
 packages under everyone else’s feet.</p>
@@ -122,8 +148,9 @@ packages under everyone else’s feet.</p>
 <h2 id="install-into-it">Install into it<a class="anchor" aria-label="anchor" href="#install-into-it"></a>
 </h2>
 <p>Load the module, start R, and install into the shared library:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">module</span> load R/x.y.z  <span class="co"># the version you picked</span></span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">R</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">module</span> purge</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">module</span> load R/x.y.z-toolchain  <span class="co"># the full name of the module you picked</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="ex">R</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://capro.dev/tsdrtools/">tsdrtools</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/install_bundle.html">install_bundle</a></span><span class="op">(</span></span>
@@ -170,13 +197,13 @@ on jobs</a> explains them.</p>
 <span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="bu">set</span> <span class="at">-o</span> nounset</span>
 <span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a></span>
 <span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="ex">module</span> restore</span>
-<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="ex">module</span> load R/x.y.z  <span class="co"># the same version you installed with</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="ex">module</span> load R/x.y.z-toolchain  <span class="co"># the same module you installed with</span></span>
 <span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> analysis.R</span></code></pre></div>
 <p><code>module restore</code> resets the modules to a known state, and
-naming the exact R version keeps the job reproducible when the default
-module changes. <code>--vanilla</code> starts R without your personal
-startup files, so the job does not depend on what happens to be in your
+naming the exact module makes sure the job uses the R your packages were
+built for. <code>--vanilla</code> starts R without your personal startup
+files, so the job does not depend on what happens to be in your
 <code>.Rprofile</code>. R’s output, including your progress messages,
 goes to the job’s log file, <code>slurm-&lt;job id&gt;.out</code>.</p>
 <p>Submit it with:</p>

@@ -76,73 +76,92 @@
 
     
     
-<blockquote>
-<p>This guide was written in 2020, when TSD’s Linux machines ran Red Hat
-6 and 7. What TSD provides changes over time, so check USIT’s current
-documentation, or ask them, before installing RStudio yourself. If they
-already provide it for your project, use theirs.</p>
-</blockquote>
-<p>RStudio is not an R package, so tsdrtools cannot install it. But it
-is the editor most R users reach for, so here is how we have set it up
-for a whole TSD project at once: one shared installation, which an
-administrator can update for everyone by changing a single link.</p>
+<p>RStudio is not an R package, so tsdrtools cannot install it. This
+guide covers how to get it on TSD’s Linux machines.</p>
 <div class="section level2">
-<h2 id="check-your-machines-linux-version">Check your machine’s Linux version<a class="anchor" aria-label="anchor" href="#check-your-machines-linux-version"></a>
+<h2 id="check-whether-you-already-have-it">Check whether you already have it<a class="anchor" aria-label="anchor" href="#check-whether-you-already-have-it"></a>
 </h2>
-<p>Recent RStudio versions do not run on old Linux versions. When this
-guide was written, new TSD users got Red Hat 6 machines by default,
-which could only run a very old RStudio. If your project is on an old
-version, ask USIT to move it to a newer one, for everyone on the
-project. Remember to ask for the same for new colleagues as they
-join.</p>
+<p>Your machine may already have RStudio. Look for it in the
+applications menu, or in a terminal:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">which</span> rstudio</span></code></pre></div>
+<p>On Windows machines, your project administrator can look for it in
+the Software Center.</p>
+<p>If you have it, use it, and stop reading here. USIT keeps it updated,
+which is more than a do-it-yourself installation will get.</p>
 </div>
 <div class="section level2">
-<h2 id="get-rstudio-into-tsd">Get RStudio into TSD<a class="anchor" aria-label="anchor" href="#get-rstudio-into-tsd"></a>
+<h2 id="ask-usit">Ask USIT<a class="anchor" aria-label="anchor" href="#ask-usit"></a>
 </h2>
-<p>Outside TSD, download the RStudio <strong>tarball</strong>
-(<code>.tar.gz</code>) for the Red Hat version your TSD machine runs,
-from <a href="https://docs.posit.co/ide/user/" class="external-link">Posit’s download
-page</a>. Import it into your project through the <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html" class="external-link">TSD
-Data Portal</a>.</p>
+<p>If your machine does not have it, ask USIT to install it. USIT’s page
+on <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/software.html" class="external-link">Software
+in TSD</a> explains that you cannot install software on Linux machines
+yourself, and their guide to <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/administrative-tasks/request-software-windows-linux.html" class="external-link">requesting
+software</a> explains what to send to <a href="mailto:tsd-drift@usit.uio.no" class="email">tsd-drift@usit.uio.no</a>: the project number, that the
+machine runs Linux, and the name of the software with a link to its
+website. Ask for the whole project, so new colleagues get it too.</p>
+</div>
+<div class="section level2">
+<h2 id="run-it-from-project-storage">Run it from project storage<a class="anchor" aria-label="anchor" href="#run-it-from-project-storage"></a>
+</h2>
+<p>If USIT cannot install it for your project, a shared copy in project
+storage has worked for us: one installation for everyone, which anyone
+with write access can update by changing a single link. Check with USIT
+before you rely on it, since it sidesteps their software management.</p>
+<div class="section level3">
+<h3 id="get-rstudio-into-tsd">Get RStudio into TSD<a class="anchor" aria-label="anchor" href="#get-rstudio-into-tsd"></a>
+</h3>
+<p>TSD’s Linux machines run Red Hat Enterprise Linux. Outside TSD,
+download the RStudio Desktop <strong>tarball</strong>
+(<code>.tar.gz</code>) for your machine’s Red Hat version, from <a href="https://docs.posit.co/ide/user/download.html" class="external-link">Posit’s download
+page</a>. For RHEL 9 it is the file named like
+<code>rstudio-&lt;version&gt;-x86_64-fedora.tar.gz</code> under “RHEL
+9”. If you do not know the version, <code>cat /etc/redhat-release</code>
+in a terminal tells you.</p>
+<p>Import it into your project through the <a href="https://data.tsd.usit.no/" class="external-link">TSD Data Portal</a>.</p>
 <p>Inside TSD, unpack it into a shared tools folder in the project area,
 so everyone on the project can reach it:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /tsd/pXX/data/durable/tools/rstudio</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">mv</span> /tsd/pXX/data/durable/file-import/pXX-member-group/rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span>-x86_64.tar.gz <span class="dt">\</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  /tsd/pXX/data/durable/tools/rstudio</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="bu">cd</span> /tsd/pXX/data/durable/tools/rstudio</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">tar</span> xvzf rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span>-x86_64.tar.gz</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /tsd/pXX/data/durable/tools/rstudio</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">mv</span> /tsd/pXX/data/durable/file-import/pXX-member-group/rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span>-x86_64-fedora.tar.gz <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  /tsd/pXX/data/durable/tools/rstudio</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="bu">cd</span> /tsd/pXX/data/durable/tools/rstudio</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">tar</span> xzf rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span>-x86_64-fedora.tar.gz</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div>
 <p>Replace <code>pXX</code> with your project number and
-<code>&lt;version&gt;</code> with the version you downloaded.</p>
+<code>&lt;version&gt;</code> with the version you downloaded. The
+tarball unpacks to a folder named after the version, with a
+<code>+</code> where the file name has a <code>-</code>, such as
+<code>rstudio-2026.11.1+204</code>; <code>ls</code> shows its exact
+name.</p>
 </div>
-<div class="section level2">
-<h2 id="point-a-link-at-the-current-version">Point a link at the current version<a class="anchor" aria-label="anchor" href="#point-a-link-at-the-current-version"></a>
-</h2>
+<div class="section level3">
+<h3 id="point-a-link-at-the-current-version">Point a link at the current version<a class="anchor" aria-label="anchor" href="#point-a-link-at-the-current-version"></a>
+</h3>
 <p>Several RStudio versions can sit side by side in this folder. Users
 should not need to know which one is current, so make a link called
 <code>current</code> that points at it:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span> current</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> rstudio-<span class="op">&lt;</span>version<span class="op">&gt;</span> current</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span></span></code></pre></div>
 <pre><code>current -&gt; rstudio-&lt;version&gt;
 rstudio-&lt;version&gt;</code></pre>
 <p>To upgrade everyone later, unpack the new version next to the old
 one, and move the link:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">rm</span> current</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> rstudio-<span class="op">&lt;</span>new version<span class="op">&gt;</span> current</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-sfn</span> rstudio-<span class="op">&lt;</span>new version<span class="op">&gt;</span> current</span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="let-users-start-it">Let users start it<a class="anchor" aria-label="anchor" href="#let-users-start-it"></a>
-</h2>
+<div class="section level3">
+<h3 id="let-users-start-it">Let users start it<a class="anchor" aria-label="anchor" href="#let-users-start-it"></a>
+</h3>
 <p>Each user adds one of these lines to the <code>.bash_profile</code>
 file in their home directory:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># either an alias</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="bu">alias</span> rstudio=/tsd/pXX/data/durable/tools/rstudio/current/bin/rstudio</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># or add it to the search path</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span>/tsd/pXX/data/durable/tools/rstudio/current/bin:<span class="va">$PATH</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># either an alias</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="bu">alias</span> rstudio=/tsd/pXX/data/durable/tools/rstudio/current/rstudio</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># or add it to the search path</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span>/tsd/pXX/data/durable/tools/rstudio/current:<span class="va">$PATH</span></span></code></pre></div>
 <p>After opening a new terminal, <code>rstudio</code> starts it.</p>
 <p>If this does not work for you, or you know what has changed since it
 was written, please <a href="https://github.com/capro-uio/tsdrtools/issues" class="external-link">open an issue</a>
 or send a pull request.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

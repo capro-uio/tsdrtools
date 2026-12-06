@@ -117,16 +117,28 @@ need:</p>
 and the roughly 100 packages it depends on. Read the notices it prints:
 they list the system libraries the bundle will need inside TSD, and that
 list is what you send to USIT.</p>
-<p>Import the file into your project through the <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html" class="external-link">TSD
-Data Portal</a>. It lands in the <code>file-import</code> folder under
-<code>/tsd/pXX/data/durable</code>, in a subfolder for the group you
-chose, where <code>pXX</code> is your project number. That folder is for
-receiving files, not working in, so move the bundle somewhere else
-first:</p>
+<p>Import the file into your project through the <a href="https://data.tsd.usit.no/" class="external-link">TSD Data Portal</a>; USIT’s <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html" class="external-link">import
+guide</a> walks through it. It lands in the <code>file-import</code>
+folder under <code>/tsd/pXX/data/durable</code>, in a subfolder for the
+group you chose, where <code>pXX</code> is your project number. On a
+Windows machine in TSD, the same folder is
+<code>Data\Durable\File-import</code>; USIT’s page on the <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/directory-structure.html" class="external-link">directory
+structure</a> lists the rest. That folder is for receiving files, not
+working in, and a new import with the same name overwrites the old file,
+so move the bundle somewhere else first:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /tsd/pXX/data/durable/r-bundles</span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">mv</span> /tsd/pXX/data/durable/file-import/pXX-member-group/tidyverse.tar.gz <span class="dt">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  /tsd/pXX/data/durable/r-bundles/</span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="bu">cd</span> /tsd/pXX/data/durable/r-bundles</span></code></pre></div>
+<p>You may also see these folders under <code>/ess/pXX/</code> instead
+of <code>/tsd/pXX/</code>. They are the same storage: <code>/ess</code>
+is where it is actually mounted, and <code>/tsd</code> is a link to it,
+so <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code>, <code><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath()</a></code> and error messages
+often show the <code>/ess</code> form. Either works in your code. The
+old <code>/tsd/pXX/cluster</code> area is deprecated; keep new work
+under <code>/tsd/pXX/data/durable</code>. UiO’s HPC documentation lists
+the <a href="https://docs.hpc.uio.no/storage/storage_areas.html" class="external-link">storage
+areas and their aliases</a>.</p>
 <p>The first time, install tsdrtools inside TSD from the bundle itself,
 using base R. Point <code>repos</code> at the unpacked bundle with a
 full path:</p>
@@ -151,30 +163,40 @@ full path:</p>
 packages build against are often missing. The tidyverse is a good
 example: its 100 or so packages need libraries for XML, SSL, curl,
 compression, fonts and image formats, and pandoc for R Markdown.
-Packages list these in two forms; TSD’s Linux machines are Red
-Hat-family, so the <code>(rpm)</code> names are the ones that apply,
-such as <code>libxml2-devel</code>.</p>
-<p>There are two ways to get them.</p>
-<p><strong>Ask USIT.</strong> Send them the list from the bundle
-notices, the project number, and the name of the machine you install on.
-We recommend asking for the whole project rather than single users, so
-your colleagues do not hit the same wall.</p>
+Packages list these in two forms. TSD’s Linux machines run Red Hat
+Enterprise Linux (RHEL 9 on the Colossus submit machines), and the
+Colossus compute nodes run Rocky Linux 9, which is built from the same
+sources, so the <code>(rpm)</code> names are the ones that apply, such
+as <code>libxml2-devel</code>.</p>
+<p>You cannot install system software on TSD’s Linux machines yourself.
+There are two ways to get it.</p>
+<p><strong>Ask USIT.</strong> Email <a href="mailto:tsd-drift@usit.uio.no" class="email">tsd-drift@usit.uio.no</a>, as described in USIT’s guide to
+<a href="https://www.uio.no/english/services/it/research/sensitive-data/help/administrative-tasks/request-software-windows-linux.html" class="external-link">requesting
+software</a>. Include the project number, that the machine runs Linux,
+the name of the machine you install on, and the list from the bundle
+notices. We recommend asking for the whole project rather than single
+users, so your colleagues do not hit the same wall.</p>
 <p><strong>Load a module.</strong> On Colossus, TSD’s compute cluster,
 software comes as environment modules, and most R modules include the
 compilers and build tools packages need. In a terminal,
-<code>module avail R</code> lists them, and <code>module load</code>
-makes one available until you close the terminal.
-<code><a href="../articles/slurm-setup.html">vignette("slurm-setup")</a></code> covers this in more detail.</p>
-<p>If installs fail because there is no compiler on your Linux login
-machine, ask USIT; they can check whether its development tools are
-installed.</p>
+<code>module spider R</code> lists them. There are no default versions,
+so <code>module load</code> needs the full name, such as
+<code>R/4.2.1-foss-2022a</code>, and the module stays loaded until you
+close the terminal. <code><a href="../articles/slurm-setup.html">vignette("slurm-setup")</a></code> covers this in
+more detail.</p>
+<p>If installs fail because there is no compiler on your Linux machine,
+check whether its development tools are installed with
+<code>dnf grouplist "Development Tools"</code>, and ask USIT if they are
+not.</p>
 </div>
 <div class="section level2">
 <h2 id="on-windows-machines">On Windows machines<a class="anchor" aria-label="anchor" href="#on-windows-machines"></a>
 </h2>
 <p>TSD also offers Windows machines. Building packages from source on
-Windows needs Rtools, which your project administrator can install from
-the Software Center.</p>
+Windows needs <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>, which
+your project administrator can install from the Software Center.
+Packages install to your <code>C:</code> drive by default, which can
+fill up; USIT’s R guide explains what to do if it does.</p>
 <p>You can skip compiling altogether with a binary bundle, if you can
 make it on a Windows computer outside TSD running the same R minor
 version (4.5, say) as the Windows machine in TSD:</p>
@@ -187,6 +209,31 @@ version (4.5, say) as the Windows machine in TSD:</p>
 </h2>
 <p><code><a href="../articles/slurm-setup.html">vignette("slurm-setup")</a></code> explains how to set up a package
 library that your cluster jobs and your colleagues can share.</p>
+</div>
+<div class="section level2">
+<h2 id="usits-documentation">USIT’s documentation<a class="anchor" aria-label="anchor" href="#usits-documentation"></a>
+</h2>
+<p>These pages are maintained by the people who run TSD, and they win
+over this guide wherever the two disagree:</p>
+<ul>
+<li><a href="https://www.uio.no/english/services/it/research/sensitive-data/help/software/r/using-R.html" class="external-link">Installing
+and using R in TSD</a></li>
+<li>
+<a href="https://www.uio.no/english/services/it/research/sensitive-data/help/software.html" class="external-link">Software
+in TSD</a>, including what Linux machines come with</li>
+<li>
+<a href="https://www.uio.no/english/services/it/research/sensitive-data/help/export-and-import/import.html" class="external-link">Importing
+files</a> and the <a href="https://www.uio.no/english/services/it/research/sensitive-data/help/directory-structure.html" class="external-link">directory
+structure</a>
+</li>
+<li>
+<a href="https://docs.hpc.uio.no/software/userinstallsw/R.html" class="external-link">Installing
+R libraries</a> and <a href="https://docs.hpc.uio.no/getting_started/R.html" class="external-link">running R</a> on
+Colossus</li>
+<li>
+<a href="https://www.uio.no/english/services/it/research/sensitive-data/log/" class="external-link">The
+TSD operational log</a>, for maintenance and changes</li>
+</ul>
 <p>If the steps here do not work for you, or you found something that
 needs adding, please <a href="https://github.com/capro-uio/tsdrtools/issues" class="external-link">open an
 issue</a>.</p>

@@ -14,21 +14,40 @@ module, the job looks in the `4.2` folder and finds nothing.
 
 The fix is to be deliberate about two things: which R your jobs use, and
 where their packages live. This guide is written for Colossus, TSD’s
-compute cluster, but the approach works on most SLURM systems. The [UiO
-HPC documentation](https://docs.hpc.uio.no/getting_started/R.html)
-covers running R jobs on Colossus in general.
+compute cluster, but the approach works on most SLURM systems. The UiO
+HPC documentation covers [running R
+jobs](https://docs.hpc.uio.no/getting_started/R.html) and [installing R
+libraries](https://docs.hpc.uio.no/software/userinstallsw/R.html) on
+Colossus in general.
+
+## Where you work
+
+Colossus has no shared login machine. Your project has its own submit
+machine, a Linux virtual machine you reach from TSD, where you install
+packages and submit jobs. The jobs themselves run on the compute nodes.
+
+The two are not identical: the submit machine runs RHEL 9 and the
+compute nodes run Rocky Linux 9. They are close enough that packages you
+install on the submit machine work in your jobs, as long as both use the
+same R module. The [UiO HPC documentation on submitting
+jobs](https://docs.hpc.uio.no/jobs/submitting.html) lists the
+differences.
 
 ## Pick one R and stick with it
 
 On Colossus, R comes as environment modules. List them in a terminal:
 
 ``` bash
-module avail R
+module spider R
 ```
 
 Pick one, and use it both to install packages and in your job scripts.
-The modules include the compilers and build tools that packages need,
-which also makes them the easiest way to install packages from source.
+There are no default versions, so always give the full module name, such
+as `R/4.2.1-foss-2022a`. The modules include the compilers and build
+tools that packages need, which also makes them the easiest way to
+install packages from source. For Bioconductor,
+`module spider bioconductor` lists modules with many Bioconductor
+packages already installed.
 
 Packages built with one R version are not guaranteed to work with
 another. When you move to a newer R module, reinstall your packages for
@@ -48,6 +67,16 @@ mkdir -p /tsd/pXX/data/durable/tools/r-libs/R-4.4
 Replace `pXX` with your project number. Naming the folder after the R
 version makes it obvious which module it belongs to.
 
+Keep it under `data/durable`, which is backed up. The older
+`/tsd/pXX/cluster` area is deprecated, and if you have a library there
+from earlier years, it still works through a link, but new libraries
+belong in `durable`. `/tsd/pXX/...` and `/ess/pXX/...` are the same
+folders, so do not be surprised if
+[`.libPaths()`](https://rdrr.io/r/base/libPaths.html) shows the `/ess`
+form; the [storage
+documentation](https://docs.hpc.uio.no/storage/storage_areas.html) lists
+all the aliases.
+
 If someone needs different package versions for one analysis, give them
 a library of their own next to it, so they do not change the packages
 under everyone else’s feet.
@@ -57,7 +86,8 @@ under everyone else’s feet.
 Load the module, start R, and install into the shared library:
 
 ``` bash
-module load R/x.y.z  # the version you picked
+module purge
+module load R/x.y.z-toolchain  # the full name of the module you picked
 R
 ```
 
@@ -123,16 +153,16 @@ set -o errexit
 set -o nounset
 
 module restore
-module load R/x.y.z  # the same version you installed with
+module load R/x.y.z-toolchain  # the same module you installed with
 
 Rscript --vanilla analysis.R
 ```
 
 `module restore` resets the modules to a known state, and naming the
-exact R version keeps the job reproducible when the default module
-changes. `--vanilla` starts R without your personal startup files, so
-the job does not depend on what happens to be in your `.Rprofile`. R’s
-output, including your progress messages, goes to the job’s log file,
+exact module makes sure the job uses the R your packages were built for.
+`--vanilla` starts R without your personal startup files, so the job
+does not depend on what happens to be in your `.Rprofile`. R’s output,
+including your progress messages, goes to the job’s log file,
 `slurm-<job id>.out`.
 
 Submit it with:
