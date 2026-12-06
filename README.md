@@ -8,7 +8,7 @@
 [![R-CMD-check](https://github.com/capro-uio/tsdrtools/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/capro-uio/tsdrtools/actions/workflows/R-CMD-check.yaml)
 [![airgap](https://github.com/capro-uio/tsdrtools/actions/workflows/airgap.yaml/badge.svg)](https://github.com/capro-uio/tsdrtools/actions/workflows/airgap.yaml)
 [![Codecov test
-coverage](https://codecov.io/gh/capro-uio/tsdrtools/branch/master/graph/badge.svg)](https://app.codecov.io/gh/capro-uio/tsdrtools?branch=master)
+coverage](https://codecov.io/gh/capro-uio/tsdrtools/branch/main/graph/badge.svg)](https://app.codecov.io/gh/capro-uio/tsdrtools?branch=main)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![CRAN
