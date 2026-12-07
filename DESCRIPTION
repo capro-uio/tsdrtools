@@ -10,7 +10,7 @@ Authors@R: c(
 Description: Downloads R packages together with all of their recursive
     dependencies into a portable, 'CRAN'-like repository archive. The archive
     can be moved to a computer without internet access, such as the
-    University of Oslo's Services for Sensitive Data (TSD), where the
+    University of Oslo's Services for Sensitive Data ('TSD'), where the
     packages are installed in dependency order with a status report and the
     build logs of any failed installation.
 License: CC BY 4.0

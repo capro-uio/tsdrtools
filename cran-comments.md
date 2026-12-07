@@ -7,5 +7,5 @@
 Tests and examples run offline against a local file repository built in
 `tempdir()`; nothing is installed outside temporary directories.
 
-The examples for `bundle_packages()` and `install_bundle()` download a small
-package from CRAN, so they are wrapped in `\donttest{}`.
+The examples for `bundle_packages()`, `get_dependency_tree()` and
+`install_bundle()` contact CRAN, so they are wrapped in `\donttest{}`.

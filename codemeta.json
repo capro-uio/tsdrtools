@@ -2,7 +2,7 @@
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "tsdrtools",
-  "description": "Downloads R packages together with all of their recursive dependencies into a portable, 'CRAN'-like repository archive. The archive can be moved to a computer without internet access, such as the University of Oslo's Services for Sensitive Data (TSD), where the packages are installed in dependency order with a status report and the build logs of any failed installation.",
+  "description": "Downloads R packages together with all of their recursive dependencies into a portable, 'CRAN'-like repository archive. The archive can be moved to a computer without internet access, such as the University of Oslo's Services for Sensitive Data ('TSD'), where the packages are installed in dependency order with a status report and the build logs of any failed installation.",
   "name": "tsdrtools: Install R Packages on Offline and Air-Gapped Computers",
   "relatedLink": "https://capro.dev/tsdrtools/",
   "codeRepository": "https://github.com/capro-uio/tsdrtools",
